@@ -61,6 +61,9 @@ VTScreenPoint(NSPoint p)
 /* The main menu as the windows' menu bars show it. */
 static VTNativeMenu *mainMenuBar = nil;
 
+/* The pop-up menu Windows shows now, if any. */
+static VTNativeMenu *trackedMenu = nil;
+
 /* -[NSWindow orderWindow:relativeTo:] as it was before Vitre replaced it. */
 static IMP originalOrderWindow = 0;
 
@@ -179,6 +182,20 @@ VTMenuBarHeight(HWND hwnd)
     }
 }
 
+/* GNUstep validates a submenu's items only while its own menu window is
+   up, which a Win32 menu never puts up. */
+- (void) vtValidateMenuHandle: (void *)handle
+{
+  VTNativeMenu *native = trackedMenu != nil ? trackedMenu : mainMenuBar;
+  NSMenu *menu = [native menuOfHandle: (HMENU)handle];
+
+  if (menu != nil)
+    {
+      [menu update];
+      [native showItemsOfHandle: (HMENU)handle];
+    }
+}
+
 - (void) setMenu: (NSMenu *)menu forWindow: (NSWindow *)window
 {
   [self updateMenu: menu forWindow: window];
@@ -229,9 +246,11 @@ VTMenuBarHeight(HWND hwnd)
   native = [[[VTNativeMenu alloc] initWithMenu: menu popUp: YES] autorelease];
   handle = [native newHandle];
   where = VTScreenPoint(point);
+  trackedMenu = native;
   command = TrackPopupMenu(handle, TPM_LEFTALIGN | TPM_RETURNCMD
                                      | TPM_RIGHTBUTTON,
                            where.x, where.y, 0, owner, NULL);
+  trackedMenu = nil;
   DestroyMenu(handle);
   if (command != 0)
     {

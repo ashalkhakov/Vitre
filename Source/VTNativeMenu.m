@@ -248,6 +248,80 @@ VTAppend(HMENU handle, UINT flags, UINT_PTR idOrMenu, NSString *title)
   return handle;
 }
 
+- (NSMenu *) menuOfHandle: (HMENU)handle
+{
+  int count = GetMenuItemCount(handle);
+  int i;
+
+  for (i = 0; i < count; i++)
+    {
+      HMENU sub = GetSubMenu(handle, i);
+
+      if (sub != NULL)
+        {
+          NSMenu *inner = [self menuOfHandle: sub];
+
+          if (inner != nil)
+            {
+              return [inner supermenu];
+            }
+        }
+      else
+        {
+          NSMenuItem *item = [self itemForCommand: GetMenuItemID(handle, i)];
+
+          if (item != nil)
+            {
+              return [item menu];
+            }
+        }
+    }
+  return nil;
+}
+
+- (void) showItemsOfHandle: (HMENU)handle
+{
+  NSMenu *menu = [self menuOfHandle: handle];
+  NSPopUpButtonCell *owner = [menu _owningPopUp];
+  BOOL showsState = owner == nil || [owner pullsDown];
+  int count = GetMenuItemCount(handle);
+  int i;
+
+  for (i = 0; i < count; i++)
+    {
+      HMENU sub = GetSubMenu(handle, i);
+      NSMenuItem *item = nil;
+
+      if (sub != NULL)
+        {
+          NSMenu *inner = [self menuOfHandle: sub];
+          NSInteger index = inner == nil ? -1
+            : [menu indexOfItemWithSubmenu: inner];
+
+          if (index >= 0)
+            {
+              item = (NSMenuItem *)[menu itemAtIndex: index];
+            }
+        }
+      else
+        {
+          item = [self itemForCommand: GetMenuItemID(handle, i)];
+        }
+      if (item == nil)
+        {
+          continue;
+        }
+      EnableMenuItem(handle, i, MF_BYPOSITION
+                     | ([item isEnabled] ? MF_ENABLED : MF_GRAYED));
+      if (sub == NULL && showsState)
+        {
+          CheckMenuItem(handle, i, MF_BYPOSITION
+                        | ([item state] == NSOnState
+                           ? MF_CHECKED : MF_UNCHECKED));
+        }
+    }
+}
+
 - (HMENU) newHandle
 {
   [_items removeAllObjects];

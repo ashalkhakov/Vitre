@@ -237,6 +237,15 @@ VTWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
                       afterDelay: 0];
         }
     }
+  if (message == WM_INITMENUPOPUP && !HIWORD(lParam))
+    {
+      GSTheme *theme = [GSTheme theme];
+
+      if ([theme isKindOfClass: [Vitre class]])
+        {
+          [(Vitre *)theme vtValidateMenuHandle: (void *)wParam];
+        }
+    }
   if (message == WM_NCDESTROY)
     {
       SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)old);

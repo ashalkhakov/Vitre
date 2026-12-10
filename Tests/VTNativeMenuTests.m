@@ -7,6 +7,7 @@
 @interface VTNativeMenuTests : XCTestCase
 {
   CGFloat smallestContent;
+  BOOL allowsSave;
 }
 @end
 
@@ -217,6 +218,61 @@
   XCTAssertEqualWithAccuracy(heights.width, 180, 0.5);
   XCTAssertEqualWithAccuracy(smallestContent, 180, 0.5);
   XCTAssertEqualWithAccuracy(heights.height, bar, 0.5);
+}
+
+- (void) vtTestSave: (id)sender
+{
+}
+
+- (BOOL) validateMenuItem: (NSMenuItem *)item
+{
+  [item setState: allowsSave ? NSOnState : NSOffState];
+  return allowsSave;
+}
+
+- (void) testAMenuShowsItsItemsAsValidatedWhenItOpens
+{
+  GSTheme *previous = [[GSTheme theme] retain];
+  NSMenu *previousMenu = [[NSApp mainMenu] retain];
+  NSMenu *main = [self mainMenuWith: [NSArray arrayWithObject: @"File"]];
+  NSMenu *file = [[main itemAtIndex: 0] submenu];
+  NSMenuItem *save = (NSMenuItem *)[file addItemWithTitle: @"Save"
+                                     action: @selector(vtTestSave:)
+                              keyEquivalent: @"s"];
+  NSWindow *window;
+  HWND hwnd;
+  HMENU sub;
+
+  [save setTarget: self];
+  [GSTheme setTheme: [self builtTheme]];
+  window = [[NSWindow alloc]
+             initWithContentRect: NSMakeRect(100, 100, 300, 200)
+                       styleMask: NSTitledWindowMask | NSClosableWindowMask
+                         backing: NSBackingStoreBuffered
+                           defer: NO];
+  [window setReleasedWhenClosed: NO];
+  [window orderFront: nil];
+  allowsSave = NO;
+  [file update];
+  [NSApp setMainMenu: main];
+  [[NSRunLoop currentRunLoop] runUntilDate:
+    [NSDate dateWithTimeIntervalSinceNow: 0.3]];
+  hwnd = VTWindowHandle(window);
+  sub = GetSubMenu(GetMenu(hwnd), [main indexOfItemWithSubmenu: file]);
+  XCTAssertTrue(sub != NULL);
+  XCTAssertTrue((GetMenuState(sub, 0, MF_BYPOSITION) & MF_GRAYED) != 0);
+
+  allowsSave = YES;
+  SendMessageW(hwnd, WM_INITMENUPOPUP, (WPARAM)sub, MAKELPARAM(0, FALSE));
+  XCTAssertEqual(GetMenuState(sub, 0, MF_BYPOSITION) & MF_GRAYED, 0u);
+  XCTAssertTrue((GetMenuState(sub, 0, MF_BYPOSITION) & MF_CHECKED) != 0);
+
+  [window close];
+  [window release];
+  [NSApp setMainMenu: previousMenu];
+  [previousMenu release];
+  [GSTheme setTheme: previous];
+  [previous release];
 }
 
 #endif

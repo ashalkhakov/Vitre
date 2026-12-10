@@ -47,6 +47,10 @@
 /* Gives window as much room for its menu bar as the bar now takes, which
    changes as Windows wraps it onto more rows or fewer. */
 - (void) vtFitMenuBarOfWindow: (NSWindow *)window;
+/* Validates the menu that an HMENU of a window's menu bar or of a pop-up
+   shows, as Windows is about to open it, and has Windows show its items
+   enabled and checked as they now are. */
+- (void) vtValidateMenuHandle: (void *)handle;
 @end
 #endif
 

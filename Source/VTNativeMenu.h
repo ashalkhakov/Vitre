@@ -49,6 +49,14 @@
 /* The item a command of a menu built here stands for, or nil. */
 - (NSMenuItem *) itemForCommand: (UINT)command;
 
+/* The NSMenu a menu built here (the bar, the pop-up, or one of their
+   menus) shows, or nil. */
+- (NSMenu *) menuOfHandle: (HMENU)handle;
+
+/* Shows the items of a menu built here enabled and checked as they are
+   now. */
+- (void) showItemsOfHandle: (HMENU)handle;
+
 @end
 
 #endif

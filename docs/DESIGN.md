@@ -86,7 +86,8 @@ out again.
   application comes to the front. On Windows it puts the main menu in each
   window's menu bar, keeping the window's content its size as the bar wraps
   onto more rows or fewer, shows context menus and pop-up buttons' menus as
-  Windows' own, and sends the action of what was chosen; hands GNUstep
+  Windows' own, validates each menu as Windows opens it, and sends the
+  action of what was chosen; hands GNUstep
   the open, save, print and page setup panels that show Windows' dialogs.
 - **Collaborates with:** `VTAppearance`, `VTPalette`, `VTDrawing`,
   `VTControlImages`, `VTInteraction`, `VTNativeMenu`, `VTWindowChrome`,
@@ -118,10 +119,11 @@ out again.
 - **Collaborates with:** `VTDrawing`.
 
 ### VTNativeMenu (Windows)
-- **Knows:** the NSMenu it builds from, and the item each command of the
-  menus it built stands for.
+- **Knows:** the NSMenu it builds from, the item each command of the
+  menus it built stands for, and the NSMenu each of those menus shows.
 - **Does:** builds a menu bar or a pop-up, its items enabled, checked and
-  nested as the NSMenu's are.
+  nested as the NSMenu's are; shows a menu it built with its items enabled
+  and checked as they are now.
 - **Collaborates with:** `NSMenuItem (VTNativeMenu)`, which decides an
   item's title as Windows shows it: the letter that chooses it, and its
   shortcut ("&Save\tCtrl+S").
@@ -134,7 +136,8 @@ out again.
   window's menu bar on the window's background (WM_UAHDRAWMENU,
   WM_UAHDRAWMENUITEM); leaves all of it to Windows in high contrast. Tells
   the theme when a window with a menu bar changes size (WM_SIZE), since
-  the bar may have wrapped.
+  the bar may have wrapped, and when one of a window's menus is about to
+  open (WM_INITMENUPOPUP).
 - **Collaborates with:** `VTPalette`, `Vitre`.
 
 ### VTAppearance

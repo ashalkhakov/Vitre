@@ -237,6 +237,13 @@ jobs:
           set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%GNUSTEP_ROOT%\bin;%PATH%"
           msys2 -c "XCTEST_COMMIT=%XCTEST_COMMIT% ./Scripts/msvc-check.sh"
 
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: msvc-crash
+          path: source/out/crash
+          if-no-files-found: ignore
+
       - name: The theme's zip
         shell: msys2 {0}
         working-directory: source

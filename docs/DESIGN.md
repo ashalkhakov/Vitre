@@ -37,7 +37,7 @@ out again.
   or disabled is `VTInteraction`'s (`-stateOfCell:`); what more a kind of
   control shows (the default button, a focused text box, a dragged slider)
   is `Vitre`'s, in the category of the controls it draws (`Vitre+Buttons`,
-  `Vitre+Controls`).
+  `Vitre+Controls`, `Vitre+Views`).
 - **What GNUstep is told** (its system colours, its fonts, its defaults) is
   `Vitre`'s, through GSTheme's own methods: `-colors`, `-infoDictionary`'s
   `GSThemeDomain`, its drawing methods, and `_override<Class>Method_<sel>`
@@ -62,12 +62,14 @@ out again.
 - **Knows:** the palette and the drawing of the appearance it was made or
   last refreshed with.
 - **Decides:** what a kind of control shows beyond its cell's state: a
-  button's accent, a text box's focus, a slider being dragged; GNUstep's
-  name for the system's font.
+  button's accent, a text box's focus, a slider being dragged, a scroll
+  bar expanded under the pointer, a selection drawn as a list's (outlines)
+  or a grid's (tables, browsers); GNUstep's name for the system's font.
 - **Does:** gives GNUstep its system colours (`-colors`) and its defaults,
   the system's message font among them (`-infoDictionary`); draws buttons,
-  text boxes, borders, steppers, sliders, progress indicators and the focus
-  frame; installs its images when it activates; takes a new
+  text boxes, borders, steppers, sliders, progress indicators, scrollers,
+  tables and outlines with their headers, browsers, boxes, tab views,
+  segmented controls and the focus frame; installs its images when it activates; takes a new
   appearance (`-setAppearance:`), reading Windows' again when the
   application comes to the front. On Windows it puts the main menu in each
   window's menu bar, shows context menus and pop-up buttons' menus as
@@ -79,8 +81,10 @@ out again.
 - **Knows:** its palette.
 - **Does:** draws a button's body, a check box, a radio button, a text box,
   a border, a chevron, a stepper, a slider's track and thumb, a progress bar
-  or ring, and the focus visual, in a rectangle and a state; answers a
-  button title's colour.
+  or ring, a scroll bar's thumb and arrows, a list's or a grid's selection,
+  the accent pill, a column header, a card, a separator, a segment, and the
+  focus visual, in a rectangle and a state; answers a button title's
+  colour.
 - **Collaborates with:** `VTPalette`.
 
 ### VTInteraction
@@ -94,7 +98,7 @@ out again.
 
 ### VTControlImages
 - **Does:** makes GNUstep's named images (check boxes, radio buttons, the
-  arrows of pop-up buttons and menus, sliders' knobs) draw through a
+  arrows of pop-up buttons, menus, outlines and browsers, sliders' knobs) draw through a
   `VTDrawing`, so every cell showing them follows the appearance.
 - **Collaborates with:** `VTDrawing`.
 

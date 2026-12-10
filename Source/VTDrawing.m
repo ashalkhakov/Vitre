@@ -622,4 +622,256 @@ VTProgressPart(NSRect band, CGFloat start, CGFloat end)
   [path stroke];
 }
 
+- (void) drawScrollerThumbInRect: (NSRect)rect
+                        expanded: (BOOL)expanded
+                           state: (VTControlState)state
+{
+  /* WinUI's thumb is 6 thick with a radius of 3; collapsed, a line of 2. */
+  CGFloat thickness = expanded ? 6.0 : 2.0;
+  BOOL horizontal = NSWidth(rect) > NSHeight(rect);
+  NSRect thumb;
+
+  if (horizontal)
+    {
+      thumb = NSMakeRect(NSMinX(rect) + 2, floor(NSMidY(rect) - thickness / 2),
+                         NSWidth(rect) - 4, thickness);
+    }
+  else
+    {
+      thumb = NSMakeRect(floor(NSMidX(rect) - thickness / 2), NSMinY(rect) + 2,
+                         thickness, NSHeight(rect) - 4);
+    }
+  if (NSWidth(thumb) <= 0 || NSHeight(thumb) <= 0)
+    {
+      return;
+    }
+  [[_palette colorForPart: @"ScrollBarThumbFill" state: state] set];
+  [VTRoundedPath(thumb, thickness / 2) fill];
+}
+
+- (void) drawScrollerArrowInRect: (NSRect)rect
+                        pointing: (NSRectEdge)edge
+                           state: (VTControlState)state
+{
+  /* WinUI's arrow glyph is 8 pixels, 0.875 of it pressed. */
+  CGFloat half = (state == VTStatePressed ? 3.5 : 4.0);
+  CGFloat depth = half * 0.75;
+  NSPoint c = NSMakePoint(NSMidX(rect), NSMidY(rect));
+  NSColor *background;
+  NSBezierPath *path = [NSBezierPath bezierPath];
+
+  background = [_palette colorForPart: @"ScrollBarButtonBackground"
+                                state: state];
+  if (background != nil)
+    {
+      [background set];
+      [VTRoundedPath(NSInsetRect(rect, 1, 1), VTControlCornerRadius) fill];
+    }
+  switch (edge)
+    {
+      case NSMaxYEdge:
+        [path moveToPoint: VTOffset(c, -half, depth / 2)];
+        [path lineToPoint: VTOffset(c, half, depth / 2)];
+        [path lineToPoint: VTOffset(c, 0, -depth / 2)];
+        break;
+      case NSMinXEdge:
+        [path moveToPoint: VTOffset(c, depth / 2, -half)];
+        [path lineToPoint: VTOffset(c, depth / 2, half)];
+        [path lineToPoint: VTOffset(c, -depth / 2, 0)];
+        break;
+      case NSMaxXEdge:
+        [path moveToPoint: VTOffset(c, -depth / 2, -half)];
+        [path lineToPoint: VTOffset(c, -depth / 2, half)];
+        [path lineToPoint: VTOffset(c, depth / 2, 0)];
+        break;
+      default:
+        [path moveToPoint: VTOffset(c, -half, -depth / 2)];
+        [path lineToPoint: VTOffset(c, half, -depth / 2)];
+        [path lineToPoint: VTOffset(c, 0, depth / 2)];
+        break;
+    }
+  [path closePath];
+  [[_palette colorForPart: @"ScrollBarButtonArrowForeground" state: state]
+    set];
+  [path fill];
+}
+
+- (void) drawSelectionIndicatorInRect: (NSRect)rect disabled: (BOOL)disabled
+{
+  if (NSWidth(rect) <= 0 || NSHeight(rect) <= 0)
+    {
+      return;
+    }
+  [[_palette colorForToken: disabled ? @"AccentFillColorDisabled"
+                                     : @"AccentFillColorDefault"] set];
+  [VTRoundedPath(rect, 1.5) fill];
+}
+
+- (void) drawListSelectionInRect: (NSRect)rect state: (VTControlState)state
+{
+  NSRect item = NSInsetRect(rect, 2, 1);
+  /* WinUI's pill: 3 wide, 16 high on a 40-pixel item, centred. */
+  CGFloat height = MIN(16.0, MAX(4.0, NSHeight(item) - 8));
+
+  if (NSWidth(item) < 4 || NSHeight(item) < 2)
+    {
+      return;
+    }
+  [[_palette colorForPart: @"ListViewItemBackgroundSelected" state: state]
+    set];
+  [VTRoundedPath(item, VTControlCornerRadius) fill];
+  [self drawSelectionIndicatorInRect:
+          NSMakeRect(NSMinX(item), floor(NSMidY(item) - height / 2),
+                     3, height)
+                            disabled: state == VTStateDisabled];
+}
+
+/* WinUI's ListAccentLowOpacity. */
+#define VTListAccentLowOpacity 0.6
+
+- (void) drawGridSelectionInRect: (NSRect)rect state: (VTControlState)state
+{
+  NSRect row = NSInsetRect(rect, 2, 1);
+  NSColor *accent;
+
+  if (NSWidth(row) < 4 || NSHeight(row) < 2)
+    {
+      return;
+    }
+  accent = state == VTStateDisabled
+    ? [_palette colorForToken: @"AccentFillColorDisabled"]
+    : [[_palette colorForToken: @"SystemAccentColor"]
+        colorWithAlphaComponent: VTListAccentLowOpacity];
+  [accent set];
+  [VTRoundedPath(row, VTControlCornerRadius) fill];
+}
+
+- (void) drawColumnHeaderInRect: (NSRect)rect
+                      separator: (BOOL)separator
+                          state: (VTControlState)state
+{
+  NSColor *divider = [_palette colorForToken: @"DividerStrokeColorDefault"];
+
+  [[_palette solidColorForToken: @"ControlFillColorInputActive"] set];
+  NSRectFill(rect);
+  if (state == VTStateHover || state == VTStatePressed)
+    {
+      [[_palette colorForToken: state == VTStatePressed
+                                 ? @"SubtleFillColorTertiary"
+                                 : @"SubtleFillColorSecondary"] set];
+      NSRectFillUsingOperation(rect, NSCompositeSourceOver);
+    }
+  [divider set];
+  NSRectFillUsingOperation(VTEdgeBand(rect, YES, 1), NSCompositeSourceOver);
+  if (separator && NSHeight(rect) > 10)
+    {
+      NSRectFillUsingOperation(NSMakeRect(NSMaxX(rect) - 1, NSMinY(rect) + 4,
+                                          1, NSHeight(rect) - 8),
+                               NSCompositeSourceOver);
+    }
+}
+
+- (void) drawCardInRect: (NSRect)rect hole: (NSRect)hole
+{
+  NSBezierPath *path;
+
+  if (NSWidth(rect) < 2 || NSHeight(rect) < 2)
+    {
+      return;
+    }
+  path = VTRoundedPath(NSInsetRect(rect, 0.5, 0.5), VTControlCornerRadius);
+  [path setLineWidth: 1.0];
+  [[_palette colorForToken: @"CardBackgroundFillColorDefault"] set];
+  [path fill];
+  [NSGraphicsContext saveGraphicsState];
+  if (!NSIsEmptyRect(hole))
+    {
+      NSBezierPath *clip = [NSBezierPath bezierPathWithRect:
+                                           NSInsetRect(rect, -1, -1)];
+
+      [clip appendBezierPathWithRect: hole];
+      [clip setWindingRule: NSEvenOddWindingRule];
+      [clip addClip];
+    }
+  [[_palette colorForToken: @"CardStrokeColorDefault"] set];
+  [path stroke];
+  [NSGraphicsContext restoreGraphicsState];
+}
+
+- (void) drawSeparatorInRect: (NSRect)rect
+{
+  NSRect line;
+
+  if (NSWidth(rect) >= NSHeight(rect))
+    {
+      line = NSMakeRect(NSMinX(rect), floor(NSMidY(rect)), NSWidth(rect), 1);
+    }
+  else
+    {
+      line = NSMakeRect(floor(NSMidX(rect)), NSMinY(rect), 1, NSHeight(rect));
+    }
+  [[_palette colorForToken: @"DividerStrokeColorDefault"] set];
+  NSRectFillUsingOperation(line, NSCompositeSourceOver);
+}
+
+- (void) drawSegmentInRect: (NSRect)rect
+               roundedLeft: (BOOL)roundedLeft
+              roundedRight: (BOOL)roundedRight
+                  selected: (BOOL)selected
+                     state: (VTControlState)state
+{
+  CGFloat radius = VTControlCornerRadius;
+  NSRect trough = NSInsetRect(rect, 0.5, 0.5);
+  NSBezierPath *path;
+
+  if (NSWidth(rect) < 6 || NSHeight(rect) < 6)
+    {
+      return;
+    }
+  /* The trough runs on past the ends it does not have, so that only the
+     control's own ends are rounded and outlined. */
+  if (!roundedLeft)
+    {
+      trough.origin.x -= 2 * radius;
+      trough.size.width += 2 * radius;
+    }
+  if (!roundedRight)
+    {
+      trough.size.width += 2 * radius;
+    }
+  [NSGraphicsContext saveGraphicsState];
+  [NSBezierPath clipRect: rect];
+  path = VTRoundedPath(trough, radius);
+  [path setLineWidth: 1.0];
+  [[_palette colorForToken: @"ControlAltFillColorSecondary"] set];
+  [path fill];
+  [[_palette colorForToken: @"ControlStrokeColorDefault"] set];
+  [path stroke];
+  [NSGraphicsContext restoreGraphicsState];
+  if (selected)
+    {
+      NSRect raised = NSInsetRect(rect, 2, 2);
+      /* The pill under the label: 16 across, 3 high. */
+      NSRect pill = NSMakeRect(floor(NSMidX(raised) - 8), 0, 16, 3);
+
+      path = VTRoundedPath(NSInsetRect(raised, 0.5, 0.5), radius - 1);
+      [path setLineWidth: 1.0];
+      [[_palette colorForPart: @"ButtonBackground"
+                        state: state == VTStateDisabled ? VTStateDisabled
+                                                        : VTStateRest] set];
+      [path fill];
+      [self strokePath: path inRect: raised token: @"ControlElevationBorder"];
+      pill.origin.y = VTFlipped() ? NSMaxY(raised) - 3 - 2 : NSMinY(raised) + 2;
+      [self drawSelectionIndicatorInRect: pill
+                                disabled: state == VTStateDisabled];
+    }
+  else if (state == VTStatePressed || state == VTStateHover)
+    {
+      [[_palette colorForToken: state == VTStatePressed
+                                 ? @"SubtleFillColorTertiary"
+                                 : @"SubtleFillColorSecondary"] set];
+      [VTRoundedPath(NSInsetRect(rect, 2, 2), radius - 1) fill];
+    }
+}
+
 @end

@@ -36,16 +36,18 @@ VitreDark YES`).
 
 ## Looking at it
 
-`Showcase/` is a window of controls in every state:
+`Showcase/` has two windows: controls in every state, and views (a
+table, an outline, a browser, tabs, a group box, a segmented control):
 
 ```sh
 make -C Showcase
 openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme"
 ```
 
-With `-VitreSnapshot file.png` it writes the window to a picture and quits
-(on Windows the whole window, frame and menu bar too; that needs a desktop
-session); `-VitreDark YES` shows it dark.
+With `-VitreSnapshot file.png` it writes the controls window to that
+picture and the views window to `file-views.png`, and quits (on Windows
+the whole window, frame and menu bar too; that needs a desktop session);
+`-VitreDark YES` shows them dark.
 
 ## Where its colours come from
 

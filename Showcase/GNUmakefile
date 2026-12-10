@@ -4,7 +4,7 @@
 #   make -C Showcase
 #   openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme"
 #   openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme" \
-#       -VitreSnapshot /tmp/controls.png      # writes the window, then quits
+#       -VitreSnapshot /tmp/controls.png      # writes the windows, then quits
 
 ifeq ($(GNUSTEP_MAKEFILES),)
  GNUSTEP_MAKEFILES := $(shell gnustep-config --variable=GNUSTEP_MAKEFILES 2>/dev/null)
@@ -17,7 +17,8 @@ include $(GNUSTEP_MAKEFILES)/common.make
 
 APP_NAME = Showcase
 Showcase_OBJC_FILES = main.m VTShowcaseController.m
-Showcase_RESOURCE_FILES = Resources/MainMenu.xib Resources/ShowcaseWindow.xib
+Showcase_RESOURCE_FILES = Resources/MainMenu.xib Resources/ShowcaseWindow.xib \
+	Resources/ShowcaseViews.xib
 Showcase_MAIN_MODEL_FILE = MainMenu
 
 ADDITIONAL_OBJCFLAGS += -Wall -Wno-unused-parameter -Wno-import

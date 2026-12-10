@@ -29,8 +29,9 @@ static NSMutableDictionary *installed = nil;
                   @"GSSwitchMixed", @"GSRadio", @"GSRadioSelected",
                   @"common_Nibble", @"common_3DArrowDown",
                   @"common_3DArrowUp", @"common_3DArrowLeft",
-                  @"common_3DArrowRight", @"common_SliderHoriz",
-                  @"common_SliderVert", nil];
+                  @"common_3DArrowRight", @"common_3DArrowRightH",
+                  @"common_ArrowRightH", @"common_ArrowDownH",
+                  @"common_SliderHoriz", @"common_SliderVert", nil];
 }
 
 /* The size of the named image. */
@@ -92,9 +93,12 @@ VTImageSize(NSString *name)
     }
   else
     {
-      NSRectEdge edge = [_name hasSuffix: @"Up"] ? NSMaxYEdge
-        : [_name hasSuffix: @"Left"] ? NSMinXEdge
-        : [_name hasSuffix: @"Right"] ? NSMaxXEdge : NSMinYEdge;
+      /* A name ending in H is the image a highlighted cell shows. */
+      NSString *arrow = [_name hasSuffix: @"H"]
+        ? [_name substringToIndex: [_name length] - 1] : _name;
+      NSRectEdge edge = [arrow hasSuffix: @"Up"] ? NSMaxYEdge
+        : [arrow hasSuffix: @"Left"] ? NSMinXEdge
+        : [arrow hasSuffix: @"Right"] ? NSMaxXEdge : NSMinYEdge;
 
       [_drawing drawChevronInRect: rect
                          pointing: edge

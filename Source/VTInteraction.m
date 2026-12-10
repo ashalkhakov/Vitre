@@ -11,7 +11,7 @@
 #import "VTInteraction.h"
 
 /* Whether view is one that draws a hover state: a bordered button, a text
-   box, a slider. */
+   box, a slider, a scroller. */
 static BOOL
 VTShowsHover(NSView *view)
 {
@@ -29,6 +29,10 @@ VTShowsHover(NSView *view)
   if ([view isKindOfClass: [NSSlider class]])
     {
       return [(NSSlider *)view isEnabled];
+    }
+  if ([view isKindOfClass: [NSScroller class]])
+    {
+      return [(NSScroller *)view isEnabled];
     }
   return NO;
 }

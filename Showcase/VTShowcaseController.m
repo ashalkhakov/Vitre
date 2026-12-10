@@ -57,6 +57,61 @@ VTWindowPicture(NSWindow *window)
 }
 #endif
 
+/* The files the table lists, and the folders the outline and the browser
+   show. */
+static NSArray *
+VTFiles(void)
+{
+  static NSArray *files = nil;
+
+  if (files == nil)
+    {
+      NSMutableArray *rows = [[NSMutableArray alloc] init];
+      int i;
+
+      for (i = 1; i <= 24; i++)
+        {
+          [rows addObject: [NSArray arrayWithObjects:
+            [NSString stringWithFormat: @"Report %02d.txt", i],
+            i % 3 == 0 ? @"Folder" : @"Text",
+            [NSString stringWithFormat: @"%d KB", i * 7], nil]];
+        }
+      files = rows;
+    }
+  return files;
+}
+
+static NSDictionary *
+VTFolders(void)
+{
+  static NSDictionary *folders = nil;
+
+  if (folders == nil)
+    {
+      folders = [[NSDictionary alloc] initWithObjectsAndKeys:
+        [NSArray arrayWithObjects: @"Documents", @"Pictures", @"Music", nil],
+        @"",
+        [NSArray arrayWithObjects: @"Letters", @"Reports", @"Taxes", nil],
+        @"Documents",
+        [NSArray arrayWithObjects: @"2025", @"2026", nil], @"Pictures",
+        [NSArray arrayWithObjects: @"March", @"April", nil], @"Reports",
+        nil];
+    }
+  return folders;
+}
+
+static NSArray *
+VTChildren(id item)
+{
+  NSArray *children = [VTFolders() objectForKey: item == nil ? @"" : item];
+
+  return children != nil ? children : [NSArray array];
+}
+
+@interface VTShowcaseController (Folders)
+- (NSArray *) browserFolders: (NSBrowser *)sender column: (NSInteger)column;
+@end
+
 @implementation VTShowcaseController
 
 - (void) applicationDidFinishLaunching: (NSNotification *)notification
@@ -76,6 +131,16 @@ VTWindowPicture(NSWindow *window)
   [determinateBar setDisplayedWhenStopped: YES];
   [indeterminateBar startAnimation: self];
   [spinner startAnimation: self];
+  [NSBundle loadNibNamed: @"ShowcaseViews" owner: self];
+  [table selectRowIndexes: [NSIndexSet indexSetWithIndex: 2]
+     byExtendingSelection: NO];
+  [outline expandItem: @"Documents"];
+  [outline selectRowIndexes: [NSIndexSet indexSetWithIndex: 2]
+       byExtendingSelection: NO];
+  [browser setPath: @"/Documents/Reports"];
+  /* Nor does it read which segment a XIB selects. */
+  [segments setSelectedSegment: 1];
+  [viewsWindow orderFront: self];
   [window makeKeyAndOrderFront: self];
   snapshot = [[NSUserDefaults standardUserDefaults]
                stringForKey: @"VitreSnapshot"];
@@ -87,17 +152,17 @@ VTWindowPicture(NSWindow *window)
     }
 }
 
-- (void) writeSnapshot: (NSString *)path
+- (void) writeWindow: (NSWindow *)aWindow toFile: (NSString *)path
 {
   NSBitmapImageRep *rep;
   NSData *png;
 
-  [window display];
+  [aWindow display];
 #ifdef _WIN32
-  rep = VTWindowPicture(window);
+  rep = VTWindowPicture(aWindow);
 #else
   {
-    NSView *view = [[window contentView] superview];
+    NSView *view = [[aWindow contentView] superview];
 
     [view lockFocus];
     rep = [[[NSBitmapImageRep alloc] initWithFocusedViewRect: [view bounds]]
@@ -111,7 +176,100 @@ VTWindowPicture(NSWindow *window)
     {
       NSLog(@"Showcase: could not write %@", path);
     }
+}
+
+- (void) writeSnapshot: (NSString *)path
+{
+  NSString *views = [[[path stringByDeletingPathExtension]
+                       stringByAppendingString: @"-views"]
+                      stringByAppendingPathExtension: @"png"];
+
+  [self writeWindow: window toFile: path];
+  [viewsWindow makeKeyAndOrderFront: self];
+  [self writeWindow: viewsWindow toFile: views];
   [NSApp terminate: self];
+}
+
+/* The table: the files. */
+
+- (NSInteger) numberOfRowsInTableView: (NSTableView *)aTableView
+{
+  return [VTFiles() count];
+}
+
+- (id) tableView: (NSTableView *)aTableView
+objectValueForTableColumn: (NSTableColumn *)column
+             row: (NSInteger)row
+{
+  NSArray *names = [NSArray arrayWithObjects: @"name", @"kind", @"size", nil];
+  NSUInteger field = [names indexOfObject: [column identifier]];
+
+  if (field == NSNotFound)
+    {
+      return nil;
+    }
+  return [[VTFiles() objectAtIndex: row] objectAtIndex: field];
+}
+
+/* The outline: the folders. */
+
+- (NSInteger) outlineView: (NSOutlineView *)anOutlineView
+   numberOfChildrenOfItem: (id)item
+{
+  return [VTChildren(item) count];
+}
+
+- (id) outlineView: (NSOutlineView *)anOutlineView
+             child: (NSInteger)index
+            ofItem: (id)item
+{
+  return [VTChildren(item) objectAtIndex: index];
+}
+
+- (BOOL) outlineView: (NSOutlineView *)anOutlineView
+    isItemExpandable: (id)item
+{
+  return [VTChildren(item) count] > 0;
+}
+
+- (id) outlineView: (NSOutlineView *)anOutlineView
+objectValueForTableColumn: (NSTableColumn *)column
+            byItem: (id)item
+{
+  return item;
+}
+
+/* The browser: the folders again. */
+
+- (NSInteger) browser: (NSBrowser *)sender numberOfRowsInColumn: (NSInteger)column
+{
+  return [[self browserFolders: sender column: column] count];
+}
+
+- (NSArray *) browserFolders: (NSBrowser *)sender column: (NSInteger)column
+{
+  NSString *parent = column == 0 ? nil
+    : [[sender selectedCellInColumn: column - 1] stringValue];
+
+  return VTChildren(parent);
+}
+
+- (void) browser: (NSBrowser *)sender
+ willDisplayCell: (id)cell
+           atRow: (NSInteger)row
+          column: (NSInteger)column
+{
+  NSString *name = [[self browserFolders: sender column: column]
+                     objectAtIndex: row];
+
+  [cell setStringValue: name];
+  [cell setLeaf: [VTChildren(name) count] == 0];
+}
+
+- (NSString *) browser: (NSBrowser *)sender titleOfColumn: (NSInteger)column
+{
+  return column == 0 ? @"Places"
+    : [[sender selectedCellInColumn: column - 1] stringValue];
 }
 
 - (BOOL) applicationShouldTerminateAfterLastWindowClosed: (NSApplication *)app

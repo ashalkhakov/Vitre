@@ -28,7 +28,8 @@ typedef enum
 
 /* Draws the parts of Fluent's controls (WinUI 3's templates: Button,
    CheckBox, RadioButton, TextBox, ComboBox, NumberBox's spin buttons,
-   Slider, ProgressBar, ProgressRing, the focus visual) into the focused view, each in
+   Slider, ProgressBar, ProgressRing, ScrollBar, ListViewItem, the column
+   headers, cards, SelectorBar, the focus visual) into the focused view, each in
    the colours of its palette. A rectangle is the part's own: the caller
    decides where it goes. */
 @interface VTDrawing : NSObject
@@ -99,6 +100,51 @@ typedef enum
 /* An indeterminate progress bar at phase (0 to 1) of its sweep. */
 - (void) drawIndeterminateProgressBarInRect: (NSRect)rect
                                       phase: (CGFloat)phase;
+
+/* A scroll bar's thumb across the middle of rect: WinUI's thin line while
+   the pointer is away, its full thumb (expanded) under the pointer. */
+- (void) drawScrollerThumbInRect: (NSRect)rect
+                        expanded: (BOOL)expanded
+                           state: (VTControlState)state;
+
+/* A scroll bar's arrow button, its triangle pointing at edge as seen on
+   screen. */
+- (void) drawScrollerArrowInRect: (NSRect)rect
+                        pointing: (NSRectEdge)edge
+                           state: (VTControlState)state;
+
+/* A list's or a tree's selected item (ListViewItem's, TreeViewItem's):
+   its rounded fill and the accent pill at its start. */
+- (void) drawListSelectionInRect: (NSRect)rect state: (VTControlState)state;
+
+/* A grid's selected row (the toolkit DataGrid's): the accent at
+   ListAccentLowOpacity, rounded as a list item is. */
+- (void) drawGridSelectionInRect: (NSRect)rect state: (VTControlState)state;
+
+/* The accent pill that marks a selection (a list's, a selector bar's),
+   filling rect. */
+- (void) drawSelectionIndicatorInRect: (NSRect)rect disabled: (BOOL)disabled;
+
+/* A column header: its fill, the divider under it, and with separator the
+   line at its end. */
+- (void) drawColumnHeaderInRect: (NSRect)rect
+                      separator: (BOOL)separator
+                          state: (VTControlState)state;
+
+/* A card (a group of controls): its fill and outline, the outline left
+   open where hole is (a title on it). */
+- (void) drawCardInRect: (NSRect)rect hole: (NSRect)hole;
+
+/* A one-pixel divider along the long side of rect, across its middle. */
+- (void) drawSeparatorInRect: (NSRect)rect;
+
+/* One segment of a segmented control: the control's trough, rounded at
+   the ends it has, and the selected segment raised on it with its pill. */
+- (void) drawSegmentInRect: (NSRect)rect
+               roundedLeft: (BOOL)roundedLeft
+              roundedRight: (BOOL)roundedRight
+                  selected: (BOOL)selected
+                     state: (VTControlState)state;
 
 /* A progress ring centred in rect: fraction of the circle from the top,
    or, when indeterminate, an arc turned phase (0 to 1) of the way. */

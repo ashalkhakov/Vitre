@@ -18,7 +18,8 @@
 /* GNUstep's cells show named images: check boxes and radio buttons
    (GSSwitch, GSSwitchSelected, GSSwitchMixed, GSRadio, GSRadioSelected),
    pop-up buttons' and menus' arrows (common_Nibble, common_3DArrowDown and
-   the other directions), sliders' knobs (common_SliderHoriz,
+   the other directions), outlines' and browsers' (common_ArrowRightH,
+   common_ArrowDownH, common_3DArrowRightH), sliders' knobs (common_SliderHoriz,
    common_SliderVert, whose size sets the knob's). Installing
    gives each of those images one representation that draws it through a
    VTDrawing each time it is shown, so that every cell holding it follows

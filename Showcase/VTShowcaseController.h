@@ -1,7 +1,10 @@
 #import <AppKit/AppKit.h>
 
-/* Shows the showcase window; with the VitreSnapshot default set to a
-   path, writes the window's content there as a PNG and quits. */
+/* Shows the showcase windows (controls, and views: lists, tables, a
+   browser, tabs, boxes); with the VitreSnapshot default set to a path,
+   writes the controls window there as a PNG, the views window next to it
+   (name-views.png), and quits. It is the views' data source: a few
+   files and folders. */
 @interface VTShowcaseController : NSObject
 {
   IBOutlet NSWindow *window;
@@ -12,5 +15,10 @@
   IBOutlet NSSlider *slider;
   IBOutlet NSSlider *disabledSlider;
   IBOutlet NSSlider *verticalSlider;
+  IBOutlet NSWindow *viewsWindow;
+  IBOutlet NSTableView *table;
+  IBOutlet NSOutlineView *outline;
+  IBOutlet NSBrowser *browser;
+  IBOutlet NSSegmentedControl *segments;
 }
 @end

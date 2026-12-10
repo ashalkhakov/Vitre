@@ -165,4 +165,12 @@ static const VTPart VTParts[] = {
   {"SliderThumbBackground", {"AccentFillColorDefault", "AccentFillColorSecondary", "AccentFillColorTertiary", "AccentFillColorDisabled"}},
   {"SliderTrackFill", {"ControlStrongFillColorDefault", "ControlStrongFillColorDefault", "ControlStrongFillColorDefault", "ControlStrongFillColorDisabled"}},
   {"SliderTrackValueFill", {"AccentFillColorDefault", "AccentFillColorSecondary", "AccentFillColorTertiary", "AccentFillColorDisabled"}},
+  {"ScrollBarButtonArrowForeground", {"ControlStrongFillColorDefault", "TextFillColorSecondary", "TextFillColorSecondary", "ControlStrongFillColorDisabled"}},
+  {"ScrollBarButtonBackground", {"SubtleFillColorTransparent", "SubtleFillColorSecondary", "ControlStrongFillColorDefault", "SubtleFillColorTransparent"}},
+  {"ScrollBarButtonBorderBrush", {"SubtleFillColorTransparent", "SubtleFillColorTransparent", "SubtleFillColorTransparent", "SubtleFillColorTransparent"}},
+  {"ScrollBarThumbFill", {"ControlStrongFillColorDefault", "ControlStrongFillColorDefault", "ControlStrongFillColorDefault", "ControlStrongFillColorDisabled"}},
+  {"ListViewItemBackgroundSelected", {"SubtleFillColorSecondary", "SubtleFillColorTertiary", "SubtleFillColorSecondary", "SubtleFillColorSecondary"}},
+  {"SelectorBarItemBackground", {"SystemControlTransparent", "SystemControlTransparent", "SystemControlTransparent", "SystemControlTransparent"}},
+  {"SelectorBarItemBorderBrush", {"SystemControlTransparent", "SystemControlTransparent", "SystemControlTransparent", "SystemControlTransparent"}},
+  {"SelectorBarItemForeground", {"TextFillColorPrimary", "TextFillColorSecondary", "TextFillColorTertiary", "TextFillColorDisabled"}},
 };

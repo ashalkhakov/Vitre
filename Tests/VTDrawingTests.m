@@ -340,4 +340,99 @@ VTReddish(unsigned int rgb)
                 @"%06x", [self pixelAtX: 16 y: 1]);
 }
 
+- (void) testAScrollerThumbIsAThinLineUntilExpanded
+{
+  unsigned int thumb = [self solid: @"ControlStrongFillColorDefault"];
+
+  [self beginWidth: 16 height: 100];
+  [drawing drawScrollerThumbInRect: NSMakeRect(0, 0, 16, 100)
+                          expanded: NO
+                             state: VTStateRest];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 7 y: 50], thumb),
+                @"%06x", [self pixelAtX: 7 y: 50]);
+  XCTAssertFalse(VTNear([self pixelAtX: 5 y: 50], thumb),
+                 @"%06x", [self pixelAtX: 5 y: 50]);
+
+  [self beginWidth: 16 height: 100];
+  [drawing drawScrollerThumbInRect: NSMakeRect(0, 0, 16, 100)
+                          expanded: YES
+                             state: VTStateRest];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 5 y: 50], thumb),
+                @"%06x", [self pixelAtX: 5 y: 50]);
+}
+
+- (void) testAListsSelectedItemHasTheAccentPillAtItsStart
+{
+  [self beginWidth: 200 height: 32];
+  [drawing drawListSelectionInRect: NSMakeRect(0, 0, 200, 32)
+                             state: VTStateRest];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 3 y: 16], 0x0067C0),
+                @"%06x", [self pixelAtX: 3 y: 16]);
+  XCTAssertTrue(VTNear([self pixelAtX: 100 y: 16],
+                       [self solid: @"SubtleFillColorSecondary"]),
+                @"%06x", [self pixelAtX: 100 y: 16]);
+}
+
+- (void) testAGridsSelectedRowIsTheAccentAtLowOpacity
+{
+  unsigned int pixel;
+
+  [self beginWidth: 200 height: 24];
+  [drawing drawGridSelectionInRect: NSMakeRect(0, 0, 200, 24)
+                             state: VTStateRest];
+  [self end];
+  pixel = [self pixelAtX: 100 y: 12];
+  /* 0x0078D4 at 0.6 over the light window background, 0xF3F3F3. */
+  XCTAssertTrue(VTNear(pixel, 0x61A9E0), @"%06x", pixel);
+}
+
+- (void) testAColumnHeaderHasADividerUnderIt
+{
+  [self beginWidth: 100 height: 24];
+  [drawing drawColumnHeaderInRect: NSMakeRect(0, 0, 100, 24)
+                        separator: YES
+                            state: VTStateRest];
+  [self end];
+  XCTAssertTrue((([self pixelAtX: 50 y: 0]) & 0xff)
+                < (([self pixelAtX: 50 y: 12]) & 0xff),
+                @"divider %06x body %06x", [self pixelAtX: 50 y: 0],
+                [self pixelAtX: 50 y: 12]);
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 12],
+                       [self solid: @"ControlFillColorInputActive"]),
+                @"%06x", [self pixelAtX: 50 y: 12]);
+}
+
+- (void) testASelectedSegmentShowsThePill
+{
+  [self beginWidth: 80 height: 28];
+  [drawing drawSegmentInRect: NSMakeRect(0, 0, 80, 28)
+                 roundedLeft: YES
+                roundedRight: NO
+                    selected: YES
+                       state: VTStateRest];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 40 y: 5], 0x0067C0),
+                @"%06x", [self pixelAtX: 40 y: 5]);
+  XCTAssertFalse(VTNear([self pixelAtX: 40 y: 14], 0x0067C0),
+                 @"%06x", [self pixelAtX: 40 y: 14]);
+}
+
+- (void) testASeparatorIsOnePixelAcrossTheMiddle
+{
+  unsigned int background = [self solid: @"SolidBackgroundFillColorBase"];
+
+  [self beginWidth: 100 height: 5];
+  [drawing drawSeparatorInRect: NSMakeRect(0, 0, 100, 5)];
+  [self end];
+  XCTAssertFalse(VTNear([self pixelAtX: 50 y: 2], background),
+                 @"%06x", [self pixelAtX: 50 y: 2]);
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 1], background),
+                @"%06x", [self pixelAtX: 50 y: 1]);
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 3], background),
+                @"%06x", [self pixelAtX: 50 y: 3]);
+}
+
 @end

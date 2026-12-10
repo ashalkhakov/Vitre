@@ -21,6 +21,20 @@
 - (GSWindowDecorationView *) windowView;
 @end
 
+/* -[NSWindow setMenu:] asks the theme to show the menu before it keeps
+   it, but the window's frame leaves room for the menu bar only once
+   [window menu] answers it. */
+@interface NSWindow (VTMenu)
+- (void) vtKeepMenu: (NSMenu *)menu;
+@end
+
+@implementation NSWindow (VTMenu)
+- (void) vtKeepMenu: (NSMenu *)menu
+{
+  [super setMenu: menu];
+}
+@end
+
 @interface NSMenu (VTGNUstepPrivate)
 - (NSPopUpButtonCell *) _owningPopUp;
 @end
@@ -104,6 +118,10 @@ VTPerform(NSMenuItem *item)
   if (old != NULL)
     {
       DestroyMenu(old);
+    }
+  if ([window menu] != menu)
+    {
+      [window vtKeepMenu: menu];
     }
   view = [window windowView];
   [view removeMenuView];

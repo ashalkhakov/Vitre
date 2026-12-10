@@ -1,11 +1,19 @@
 #import <XCTest/XCTest.h>
 #import <AppKit/AppKit.h>
 #import "VTNativeMenu.h"
+#import "Vitre.h"
+#import "VTWin32.h"
 
 @interface VTNativeMenuTests : XCTestCase
 @end
 
 @implementation VTNativeMenuTests
+
+/* Menus and windows need the application. */
++ (void) setUp
+{
+  [NSApplication sharedApplication];
+}
 
 - (NSMenuItem *) itemTitled: (NSString *)title
                         key: (NSString *)key
@@ -90,6 +98,48 @@
   XCTAssertEqual([native itemForCommand: GetMenuItemID(sub, 2)], save);
   XCTAssertNil([native itemForCommand: 0]);
   DestroyMenu(bar);
+}
+
+- (void) testAWindowKeepsItsContentSizeUnderTheMainMenuBar
+{
+  NSString *path = [[[NSFileManager defaultManager] currentDirectoryPath]
+                     stringByAppendingPathComponent: @"../Vitre.theme"];
+  Vitre *theme = [[[Vitre alloc] initWithBundle:
+    [NSBundle bundleWithPath: [path stringByStandardizingPath]]] autorelease];
+  GSTheme *previous = [[GSTheme theme] retain];
+  NSMenu *previousMenu = [[NSApp mainMenu] retain];
+  NSMenu *main = [[[NSMenu alloc] initWithTitle: @"Main"] autorelease];
+  NSUInteger style = NSTitledWindowMask | NSClosableWindowMask;
+  NSWindow *window;
+
+  [[main addItemWithTitle: @"File" action: NULL keyEquivalent: @""]
+    setSubmenu: [[[NSMenu alloc] initWithTitle: @"File"] autorelease]];
+  [GSTheme setTheme: theme];
+  window = [[NSWindow alloc]
+             initWithContentRect: NSMakeRect(100, 100, 300, 200)
+                       styleMask: style
+                         backing: NSBackingStoreBuffered
+                           defer: NO];
+  [window setReleasedWhenClosed: NO];
+  [window orderFront: nil];
+  [NSApp setMainMenu: main];
+  [window setContentSize: NSMakeSize(300, 180)];
+
+  XCTAssertTrue(GetMenu(VTWindowHandle(window)) != NULL);
+  XCTAssertEqual([window menu], main);
+  XCTAssertEqualWithAccuracy([[window contentView] frame].size.height,
+                             180, 0.5);
+  XCTAssertEqualWithAccuracy([window frame].size.height,
+    [NSWindow frameRectForContentRect: NSMakeRect(0, 0, 300, 180)
+                            styleMask: style].size.height
+    + [theme menuHeightForWindow: window], 0.5);
+
+  [window close];
+  [window release];
+  [NSApp setMainMenu: previousMenu];
+  [previousMenu release];
+  [GSTheme setTheme: previous];
+  [previous release];
 }
 
 #endif

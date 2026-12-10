@@ -6,8 +6,8 @@ contrast theme and font the user chose in Settings, with Windows' own title
 bars, menus, and Open, Save As, Print and Page Setup dialogs.
 
 It is a plain GNUstep theme bundle, written with manual reference counting
-and without blocks, so it builds and runs with any GNUstep on Windows: the
-MSYS2 packages (GCC's runtime or clang's libobjc2) as well as
+and without blocks, so it builds and runs with any GNUstep on Windows with gnustep-gui 0.31
+or later: the MSYS2 packages (GCC's runtime or clang's libobjc2) as well as
 gnustep/tools-windows-msvc. Off Windows it builds too, without the system's
 settings, which is how its tests run in CI.
 
@@ -29,7 +29,6 @@ loads only into the GNUstep it was built with:
 |---|---|
 | MSYS2's packages, CLANG64 | `vitre-<version>-msys2-clang64-x86_64.zip` |
 | MSYS2's packages, UCRT64 | `vitre-<version>-msys2-ucrt64-x86_64.zip` |
-| MSYS2's packages, MINGW64 | `vitre-<version>-msys2-mingw64-x86_64.zip` |
 | gnustep/tools-windows-msvc, built with its GUI | `vitre-<version>-msvc-x64.zip` |
 
 Unzip it into a `Themes` folder GNUstep searches: your own,
@@ -83,7 +82,7 @@ sets.
 ## How it is checked
 
 Every push is built on each GNUstep above, on our own stack (Linux and
-Windows), and on Ubuntu's packages; the tests run where GNUstep's XCTest
+Windows), and on Debian's packages; the tests run where GNUstep's XCTest
 builds (it needs blocks, which GCC lacks), and everywhere the Showcase
 runs with the theme and its windows are kept with the run
 ([.github/workflows/build.yml](.github/workflows/build.yml)).

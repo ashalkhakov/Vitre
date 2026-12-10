@@ -5,9 +5,9 @@
 #   make check           # the tests (needs tools-xctest; under Xvfb when
 #                        # there is no display)
 #
-# It builds with any GNUstep: plain gnustep-make, gnustep-gui and
-# gnustep-back as MSYS2 or gnustep/tools-windows-msvc ship them, with GCC's
-# runtime or libobjc2. Hence manual reference counting, no blocks and no
+# It builds with any GNUstep with gnustep-gui 0.31 or later: plain
+# gnustep-make, gnustep-gui and gnustep-back as MSYS2 or
+# gnustep/tools-windows-msvc ship them, with GCC's runtime or libobjc2. Hence manual reference counting, no blocks and no
 # literals. On other systems it builds too, without what Windows answers
 # (VTSystemSettings), for the tests.
 

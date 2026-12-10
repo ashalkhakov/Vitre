@@ -9,18 +9,19 @@ name: Build
 #                 (vitre-<version>-ubuntu22.04-<arch>.tar.xz,
 #                 vitre-<version>-windows-clang64-x86_64.tar.xz) for the
 #                 applications that bundle it;
-#   MSYS2         its own GNUstep packages, in CLANG64 (clang, libobjc2),
-#                 UCRT64 and MINGW64 (GCC and its runtime): built, the
+#   MSYS2         its own GNUstep packages, in CLANG64 (clang, libobjc2)
+#                 and UCRT64 (GCC and its runtime): built, the
 #                 Showcase run with the theme and its windows written; tested
 #                 where XCTest builds (it needs blocks, which GCC lacks);
 #   MSVC          gnustep/tools-windows-msvc with its GUI, built here (it
 #                 publishes none) and cached: built, tested, the Showcase run;
-#   Ubuntu        its own GNUstep packages (GCC): built, the Showcase run.
+#   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC):
+#                 built, the Showcase run.
 #
 # Every Windows build of the theme is uploaded as Vitre.theme in a zip, with
 # the Showcase's pictures; for a v* tag (or a run started by hand with one)
 # the zips are attached to the tag's release (a pre-release when the tag has
-# a '-'): vitre-<version>-msys2-<clang64|ucrt64|mingw64>-x86_64.zip and
+# a '-'): vitre-<version>-msys2-<clang64|ucrt64>-x86_64.zip and
 # vitre-<version>-msvc-x64.zip, each for the GNUstep it was built with.
 on:
   push:
@@ -73,13 +74,10 @@ jobs:
       matrix:
         include:
           - msystem: CLANG64
-            toolchain: clang
+            toolchain: clang:p
             tests: true
           - msystem: UCRT64
-            toolchain: gcc gcc-objc
-            tests: false
-          - msystem: MINGW64
-            toolchain: gcc gcc-objc
+            toolchain: gcc:p
             tests: false
     defaults:
       run:
@@ -105,9 +103,9 @@ jobs:
         with:
           msystem: ${{ matrix.msystem }}
           update: true
-          install: make git zip
+          install: make git zip python
           pacboy: >-
-            ${{ matrix.toolchain }}:p
+            ${{ matrix.toolchain }}
             gnustep-make:p gnustep-base:p gnustep-gui:p gnustep-back:p
 
       - name: Version
@@ -187,7 +185,7 @@ jobs:
           msystem: MSYS
           # Windows' own Clang, Ninja and the like, from PATH.
           path-type: inherit
-          install: make autoconf automake libtool pkg-config git zip
+          install: make autoconf automake libtool pkg-config git zip python
 
       - name: The toolchain, from the cache
         id: cache
@@ -250,17 +248,19 @@ jobs:
           prerelease: ${{ contains(env.TAG, '-') }}
           files: source/out/*.zip
 
-  ubuntu:
-    name: Ubuntu's GNUstep (GCC)
+  debian:
+    name: Debian's GNUstep (GCC)
     runs-on: ubuntu-24.04
+    container: debian:trixie
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-
       - name: Packages
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq gnustep-devel xvfb
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            gnustep-devel xvfb xauth git ca-certificates
+
+      - uses: actions/checkout@v4
 
       - name: make
         run: |
@@ -279,6 +279,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: vitre-ubuntu
+          name: vitre-debian
           path: out/*
           if-no-files-found: error

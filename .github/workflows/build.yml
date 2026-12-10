@@ -9,14 +9,15 @@ name: Build
 #                 (vitre-<version>-ubuntu22.04-<arch>.tar.xz,
 #                 vitre-<version>-windows-clang64-x86_64.tar.xz) for the
 #                 applications that bundle it;
-#   MSYS2         its own GNUstep packages, in CLANG64 (clang, libobjc2)
-#                 and UCRT64 (GCC and its runtime): built, the
-#                 Showcase run with the theme and its windows written; tested
-#                 where XCTest builds (it needs blocks, which GCC lacks);
+#   MSYS2         its own GNUstep packages, in CLANG64 and UCRT64 (both
+#                 clang and libobjc2): built, tested (GNUstep's XCTest
+#                 built from source), the Showcase run with the theme and
+#                 its windows written;
 #   MSVC          gnustep/tools-windows-msvc with its GUI, built here (it
 #                 publishes none) and cached: built, tested, the Showcase run;
-#   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC):
-#                 built, the Showcase run.
+#   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC and
+#                 its runtime): built, the Showcase run (XCTest needs
+#                 blocks, which GCC lacks).
 #
 # Every Windows build of the theme is uploaded as Vitre.theme in a zip, with
 # the Showcase's pictures; for a v* tag (or a run started by hand with one)
@@ -74,11 +75,9 @@ jobs:
       matrix:
         include:
           - msystem: CLANG64
-            toolchain: clang:p
             tests: true
           - msystem: UCRT64
-            toolchain: gcc:p
-            tests: false
+            tests: true
     defaults:
       run:
         shell: msys2 {0}
@@ -105,7 +104,7 @@ jobs:
           update: true
           install: make git zip python
           pacboy: >-
-            ${{ matrix.toolchain }}
+            clang:p
             gnustep-make:p gnustep-base:p gnustep-gui:p gnustep-back:p
 
       - name: Version

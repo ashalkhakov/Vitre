@@ -6,10 +6,11 @@ contrast theme and font the user chose in Settings, with Windows' own title
 bars, menus, and Open, Save As, Print and Page Setup dialogs.
 
 It is a plain GNUstep theme bundle, written with manual reference counting
-and without blocks, so it builds and runs with any GNUstep on Windows with gnustep-gui 0.31
-or later: the MSYS2 packages (GCC's runtime or clang's libobjc2) as well as
-gnustep/tools-windows-msvc. Off Windows it builds too, without the system's
-settings, which is how its tests run in CI.
+and without blocks, so it builds and runs with any GNUstep on Windows with
+gnustep-gui 0.31 or later: MSYS2's packages as well as
+gnustep/tools-windows-msvc. Off Windows it builds too (with GCC and its
+runtime as well), without the system's settings, which is how its tests run
+in CI.
 
 ## Building
 
@@ -82,8 +83,8 @@ sets.
 ## How it is checked
 
 Every push is built on each GNUstep above, on our own stack (Linux and
-Windows), and on Debian's packages; the tests run where GNUstep's XCTest
-builds (it needs blocks, which GCC lacks), and everywhere the Showcase
+Windows), and on Debian's packages (GCC); the tests run where GNUstep's
+XCTest builds (it needs blocks, which GCC lacks), and everywhere the Showcase
 runs with the theme and its windows are kept with the run
 ([.github/workflows/build.yml](.github/workflows/build.yml)).
 

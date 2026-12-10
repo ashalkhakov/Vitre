@@ -30,6 +30,10 @@ defaults write NSGlobalDomain GSTheme Vitre
 
 or for one run: `MyApp.exe -GSTheme Vitre`.
 
+It follows Windows' light or dark mode; to have one application always
+light or always dark, set its `VitreDark` default (`defaults write MyApp
+VitreDark YES`).
+
 ## Looking at it
 
 `Showcase/` is a window of controls in every state:
@@ -39,8 +43,9 @@ make -C Showcase
 openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme"
 ```
 
-With `-VitreSnapshot file.png` it writes the window to a picture and quits;
-off Windows, `-VitreDark YES` stands for Windows' dark mode.
+With `-VitreSnapshot file.png` it writes the window to a picture and quits
+(on Windows the whole window, frame and menu bar too; that needs a desktop
+session); `-VitreDark YES` shows it dark.
 
 ## Where its colours come from
 

@@ -25,6 +25,17 @@
   XCTAssertTrue([VTSystemSettings messageFontSize] <= 48);
 }
 
+- (void) testTheDarkDefaultDecidesForOneApplication
+{
+  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+
+  [defaults setBool: YES forKey: @"VitreDark"];
+  XCTAssertTrue([VTSystemSettings appsUseDarkTheme]);
+  [defaults setBool: NO forKey: @"VitreDark"];
+  XCTAssertFalse([VTSystemSettings appsUseDarkTheme]);
+  [defaults removeObjectForKey: @"VitreDark"];
+}
+
 - (void) testTheCurrentAppearanceIsWhatWindowsHas
 {
   VTAppearance *appearance = [VTAppearance currentAppearance];

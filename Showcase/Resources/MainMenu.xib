@@ -37,6 +37,70 @@
                         </items>
                     </menu>
                 </menuItem>
+                <menuItem title="File" id="sc-itm-100">
+                    <menu key="submenu" title="File" id="sc-mnu-100">
+                        <items>
+                            <menuItem title="New" keyEquivalent="n" id="sc-itm-101">
+                                <connections>
+                                    <action selector="newDocument:" target="-1" id="sc-con-101"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Open…" keyEquivalent="o" id="sc-itm-102">
+                                <connections>
+                                    <action selector="openDocument:" target="-1" id="sc-con-102"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-103"/>
+                            <menuItem title="Save" keyEquivalent="s" id="sc-itm-104">
+                                <connections>
+                                    <action selector="saveDocument:" target="-1" id="sc-con-104"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Close" keyEquivalent="w" id="sc-itm-105">
+                                <connections>
+                                    <action selector="performClose:" target="-1" id="sc-con-105"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+                <menuItem title="Edit" id="sc-itm-110">
+                    <menu key="submenu" title="Edit" id="sc-mnu-110">
+                        <items>
+                            <menuItem title="Undo" keyEquivalent="z" id="sc-itm-111">
+                                <connections>
+                                    <action selector="undo:" target="-1" id="sc-con-111"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Redo" keyEquivalent="Z" id="sc-itm-112">
+                                <connections>
+                                    <action selector="redo:" target="-1" id="sc-con-112"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-113"/>
+                            <menuItem title="Cut" keyEquivalent="x" id="sc-itm-114">
+                                <connections>
+                                    <action selector="cut:" target="-1" id="sc-con-114"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Copy" keyEquivalent="c" id="sc-itm-115">
+                                <connections>
+                                    <action selector="copy:" target="-1" id="sc-con-115"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Paste" keyEquivalent="v" id="sc-itm-116">
+                                <connections>
+                                    <action selector="paste:" target="-1" id="sc-con-116"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Select All" keyEquivalent="a" id="sc-itm-117">
+                                <connections>
+                                    <action selector="selectAll:" target="-1" id="sc-con-117"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
             </items>
         </menu>
     </objects>

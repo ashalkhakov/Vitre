@@ -13,10 +13,12 @@
 #import "VTControlImages.h"
 #import "VTDrawing.h"
 #import "VTPalette.h"
+#import "VTWindowChrome.h"
 
 @interface Vitre (OriginalMethods)
 + (void) vtRememberButtonMethods;
 + (void) vtRememberEventMethods;
++ (void) vtRememberWindowMethods;
 @end
 
 @implementation Vitre
@@ -27,6 +29,7 @@
     {
       [self vtRememberButtonMethods];
       [self vtRememberEventMethods];
+      [self vtRememberWindowMethods];
     }
 }
 
@@ -39,8 +42,18 @@
   return self;
 }
 
+- (void) deactivate
+{
+  [[NSNotificationCenter defaultCenter]
+    removeObserver: self
+              name: NSApplicationDidBecomeActiveNotification
+            object: nil];
+  [super deactivate];
+}
+
 - (void) dealloc
 {
+  [[NSNotificationCenter defaultCenter] removeObserver: self];
   [_palette release];
   [_drawing release];
   [_systemColors release];
@@ -73,6 +86,34 @@
   if ([GSTheme theme] == self)
     {
       [VTControlImages installWithDrawing: _drawing];
+#ifdef _WIN32
+      [VTWindowChrome usePalette: _palette];
+#endif
+    }
+}
+
+/* Takes the appearance Windows has now, if it changed: Windows says so to
+   no GNUstep application, so it is read again whenever the application
+   comes back to the front (from Settings, say) and when the backend
+   reactivates the theme (WM_THEMECHANGED, which a contrast theme sends).
+   Answers whether it changed. */
+- (BOOL) vtRefreshAppearance
+{
+  VTAppearance *now = [VTAppearance currentAppearance];
+
+  if ([now isEqualToAppearance: [_palette appearance]])
+    {
+      return NO;
+    }
+  [self setAppearance: now];
+  return YES;
+}
+
+- (void) vtApplicationDidBecomeActive: (NSNotification *)notification
+{
+  if ([GSTheme theme] == self && [self vtRefreshAppearance])
+    {
+      [self activate];
     }
 }
 
@@ -83,8 +124,21 @@
   NSEnumerator *e;
   NSWindow *window;
 
+  [self vtRefreshAppearance];
   [super activate];
   [VTControlImages installWithDrawing: _drawing];
+#ifdef _WIN32
+  [VTWindowChrome usePalette: _palette];
+#endif
+  [[NSNotificationCenter defaultCenter]
+    removeObserver: self
+              name: NSApplicationDidBecomeActiveNotification
+            object: nil];
+  [[NSNotificationCenter defaultCenter]
+    addObserver: self
+       selector: @selector(vtApplicationDidBecomeActive:)
+           name: NSApplicationDidBecomeActiveNotification
+         object: nil];
   e = [[NSApp windows] objectEnumerator];
   while ((window = [e nextObject]) != nil)
     {

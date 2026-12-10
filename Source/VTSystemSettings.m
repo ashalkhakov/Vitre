@@ -34,10 +34,17 @@ VTColorFromCOLORREF(COLORREF c)
 
 + (BOOL) appsUseDarkTheme
 {
+  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 #ifdef _WIN32
   DWORD value = 1;
   DWORD size = sizeof(value);
+#endif
 
+  if ([defaults objectForKey: @"VitreDark"] != nil)
+    {
+      return [defaults boolForKey: @"VitreDark"];
+    }
+#ifdef _WIN32
   if (RegGetValueW(HKEY_CURRENT_USER, VTPersonalizeKey, L"AppsUseLightTheme",
                    RRF_RT_REG_DWORD, NULL, &value, &size) != ERROR_SUCCESS)
     {
@@ -45,7 +52,7 @@ VTColorFromCOLORREF(COLORREF c)
     }
   return value == 0;
 #else
-  return [[NSUserDefaults standardUserDefaults] boolForKey: @"VitreDark"];
+  return NO;
 #endif
 }
 

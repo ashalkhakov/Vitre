@@ -16,8 +16,9 @@
 /* Reads what Settings > Personalization and Accessibility set: the
    registry's AppsUseLightTheme and AccentPalette, SPI_GETHIGHCONTRAST with
    GetSysColor, SPI_GETNONCLIENTMETRICS's message font. Off Windows each
-   answers as Windows does with nothing set, except that the user default
-   VitreDark (a boolean) stands for AppsUseLightTheme. */
+   answers as Windows does with nothing set. The user default VitreDark (a
+   boolean), where it is set, decides light or dark in place of
+   AppsUseLightTheme: for one application, or off Windows. */
 @interface VTSystemSettings : NSObject
 
 + (BOOL) appsUseDarkTheme;

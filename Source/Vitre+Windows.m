@@ -1,0 +1,252 @@
+/* Vitre+Windows.m - Windows' own menus and window frames
+
+   Copyright (C) 2026 Artyom Shalkhakov
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Lesser General Public
+   License as published by the Free Software Foundation; either
+   version 2.1 of the License, or (at your option) any later version.
+*/
+
+#import "Vitre.h"
+
+#ifdef _WIN32
+
+#import <GNUstepGUI/GSWindowDecorationView.h>
+#import "VTNativeMenu.h"
+#import "VTWindowChrome.h"
+
+@interface NSWindow (VTGNUstepPrivate)
+- (GSWindowDecorationView *) windowView;
+@end
+
+@interface NSMenu (VTGNUstepPrivate)
+- (NSPopUpButtonCell *) _owningPopUp;
+@end
+
+@interface GSWindowDecorationView (VTGNUstepPrivate)
+- (NSMenuView *) removeMenuView;
+@end
+
+/* A point on GNUstep's screen (origin at the bottom) on Windows' (origin
+   at the top). */
+static POINT
+VTScreenPoint(NSPoint p)
+{
+  POINT q;
+
+  q.x = (LONG)p.x;
+  q.y = (LONG)(GetSystemMetrics(SM_CYSCREEN) - p.y);
+  return q;
+}
+
+/* The main menu as the windows' menu bars show it. */
+static VTNativeMenu *mainMenuBar = nil;
+
+/* -[NSWindow orderWindow:relativeTo:] as it was before Vitre replaced it. */
+static IMP originalOrderWindow = 0;
+
+@implementation Vitre (Windows)
+
++ (void) vtRememberWindowMethods
+{
+  if (originalOrderWindow == 0)
+    {
+      originalOrderWindow = [NSWindow instanceMethodForSelector:
+                                        @selector(orderWindow:relativeTo:)];
+    }
+}
+
+static HWND
+VTWindowHandle(NSWindow *window)
+{
+  return (HWND)(intptr_t)[window windowNumber];
+}
+
+/* Sends a chosen item's action, as GNUstep's own menus do. */
+static void
+VTPerform(NSMenuItem *item)
+{
+  if (item == nil || ![item isEnabled])
+    {
+      return;
+    }
+  [[item menu] performActionForItemAtIndex: [[item menu] indexOfItem: item]];
+  [[NSApp mainMenu] update];
+}
+
+- (float) menuHeightForWindow: (NSWindow *)window
+{
+  HWND hwnd = VTWindowHandle(window);
+  MENUBARINFO info;
+
+  memset(&info, 0, sizeof(info));
+  info.cbSize = sizeof(info);
+  if (hwnd != NULL && GetMenu(hwnd) != NULL
+      && GetMenuBarInfo(hwnd, OBJID_MENU, 0, &info))
+    {
+      return info.rcBar.bottom - info.rcBar.top;
+    }
+  return GetSystemMetrics(SM_CYMENU);
+}
+
+- (void) updateMenu: (NSMenu *)menu forWindow: (NSWindow *)window
+{
+  HWND hwnd = VTWindowHandle(window);
+  GSWindowDecorationView *view;
+  HMENU old;
+
+  if (hwnd == NULL || menu == nil || ![window canBecomeMainWindow])
+    {
+      return;
+    }
+  if (mainMenuBar == nil)
+    {
+      mainMenuBar = [[VTNativeMenu alloc] initWithMenu: menu popUp: NO];
+    }
+  old = GetMenu(hwnd);
+  SetMenu(hwnd, [mainMenuBar newHandle]);
+  if (old != NULL)
+    {
+      DestroyMenu(old);
+    }
+  view = [window windowView];
+  [view removeMenuView];
+  if (![view hasMenu])
+    {
+      [view setHasMenu: YES];
+      [view changeWindowHeight: [self menuHeightForWindow: window]];
+    }
+  [VTWindowChrome applyToWindow: window];
+}
+
+- (void) setMenu: (NSMenu *)menu forWindow: (NSWindow *)window
+{
+  [self updateMenu: menu forWindow: window];
+}
+
+- (void) updateAllWindowsWithMenu: (NSMenu *)menu
+{
+  NSEnumerator *e;
+  NSWindow *window;
+
+  if (menu != nil && menu != [NSApp mainMenu])
+    {
+      return;
+    }
+  [mainMenuBar release];
+  mainMenuBar = nil;
+  e = [[NSApp windows] objectEnumerator];
+  while ((window = [e nextObject]) != nil)
+    {
+      [self updateMenu: menu forWindow: window];
+    }
+}
+
+- (void) processCommand: (void *)context
+{
+  UINT command = LOWORD((WPARAM)context);
+
+  VTPerform([mainMenuBar itemForCommand: command]);
+}
+
+/* Shows menu as Windows' pop-up menu at a point on the screen, and sends
+   the action of the item chosen. */
+- (void) vtTrackMenu: (NSMenu *)menu
+             atPoint: (NSPoint)point
+            inWindow: (NSWindow *)window
+{
+  VTNativeMenu *native;
+  HMENU handle;
+  POINT where;
+  UINT command;
+  HWND owner = VTWindowHandle(window != nil ? window : [NSApp mainWindow]);
+
+  if (menu == nil)
+    {
+      return;
+    }
+  [menu update];
+  native = [[[VTNativeMenu alloc] initWithMenu: menu popUp: YES] autorelease];
+  handle = [native newHandle];
+  where = VTScreenPoint(point);
+  command = TrackPopupMenu(handle, TPM_LEFTALIGN | TPM_RETURNCMD
+                                     | TPM_RIGHTBUTTON,
+                           where.x, where.y, 0, owner, NULL);
+  DestroyMenu(handle);
+  if (command != 0)
+    {
+      NSMenuItem *item = [native itemForCommand: command];
+      NSPopUpButtonCell *popUp = [menu _owningPopUp];
+
+      if (popUp != nil && ![popUp pullsDown])
+        {
+          [popUp selectItem: item];
+          [NSApp sendAction: [popUp action]
+                         to: [popUp target]
+                       from: [popUp controlView]];
+        }
+      else
+        {
+          VTPerform(item);
+        }
+    }
+}
+
+- (void) rightMouseDisplay: (NSMenu *)menu forEvent: (NSEvent *)event
+{
+  NSWindow *window = [event window];
+
+  [self vtTrackMenu: menu
+            atPoint: [window convertBaseToScreen: [event locationInWindow]]
+           inWindow: window];
+}
+
+- (void) displayPopUpMenu: (NSMenuView *)menuView
+            withCellFrame: (NSRect)cellFrame
+        controlViewWindow: (NSWindow *)window
+            preferredEdge: (NSRectEdge)edge
+             selectedItem: (int)selectedItem
+{
+  /* Below the control, as Windows' drop-downs open. */
+  [self vtTrackMenu: [menuView menu]
+            atPoint: NSMakePoint(NSMinX(cellFrame), NSMinY(cellFrame))
+           inWindow: window];
+}
+
+- (BOOL) doesProcessEventsForPopUpMenu
+{
+  return YES;
+}
+
+/* Runs as -[NSWindow orderWindow:relativeTo:] (self is the window): the
+   title bar and the menu bar take Vitre's look before Windows shows
+   them. */
+- (void) _overrideNSWindowMethod_orderWindow: (NSWindowOrderingMode)place
+                                  relativeTo: (NSInteger)otherWin
+{
+  if (place != NSWindowOut
+      && [[GSTheme theme] isKindOfClass: [Vitre class]])
+    {
+      [VTWindowChrome applyToWindow: (NSWindow *)self];
+    }
+  if (originalOrderWindow != 0)
+    {
+      ((void (*)(id, SEL, NSWindowOrderingMode, NSInteger))originalOrderWindow)
+        (self, @selector(orderWindow:relativeTo:), place, otherWin);
+    }
+}
+
+@end
+
+#else
+
+@implementation Vitre (Windows)
+
++ (void) vtRememberWindowMethods
+{
+}
+
+@end
+
+#endif

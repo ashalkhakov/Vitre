@@ -22,6 +22,10 @@ Showcase_MAIN_MODEL_FILE = MainMenu
 
 ADDITIONAL_OBJCFLAGS += -Wall -Wno-unused-parameter -Wno-import
 
+ifneq ($(filter mingw% windows%,$(GNUSTEP_TARGET_OS)),)
+Showcase_GUI_LIBS += -lgdi32 -luser32
+endif
+
 -include GNUmakefile.preamble
 include $(GNUSTEP_MAKEFILES)/application.make
 -include GNUmakefile.postamble

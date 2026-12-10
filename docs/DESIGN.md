@@ -14,7 +14,7 @@ out again.
 | **Information holder** knows facts and answers questions about them | `VTAppearance`, `VTPalette`, `VTInteraction` |
 | **Service provider** does one kind of work on request | `VTDrawing` |
 | **Coordinator** runs a process by asking others, deciding little | `Vitre` |
-| **Interfacer** turns what the system has into objects, and back | `VTSystemSettings`, `VTControlImages` |
+| **Interfacer** turns what the system has into objects, and back | `VTSystemSettings`, `VTControlImages`, `VTNativeMenu`, `VTWindowChrome` |
 
 ## Where a responsibility goes
 
@@ -42,7 +42,17 @@ out again.
   where GNUstep asks no theme (a button's title colour, the application's
   events). An override keeps the method it replaced (`+vtRemember…`), since
   GSTheme gives it back only for the class itself, not for subclasses.
-- **A free C function** is only for a colour's arithmetic.
+- **What Windows draws itself** (title bars, the menu bar, pop-up menus)
+  is put in Vitre's look by `VTWindowChrome`, and an NSMenu becomes a Win32
+  menu through `VTNativeMenu`; only these two, with `VTSystemSettings`,
+  hold Win32 code. `Vitre+Windows` is the theme's side: GSTheme's menu
+  methods, and the window about to show.
+- **When the appearance is read again** is `Vitre`'s: Windows tells no
+  GNUstep application that Settings changed, so it reads it whenever the
+  application comes to the front and when the backend reactivates the
+  theme (WM_THEMECHANGED).
+- **A free C function** is only for a colour's arithmetic, or for turning a
+  value into Windows' form (a point, a COLORREF).
 
 ## Cards
 
@@ -54,9 +64,12 @@ out again.
 - **Does:** gives GNUstep its system colours (`-colors`) and its defaults,
   the system's message font among them (`-infoDictionary`); draws buttons
   and the focus frame; installs its images when it activates; takes a new
-  appearance (`-setAppearance:`).
+  appearance (`-setAppearance:`), reading Windows' again when the
+  application comes to the front. On Windows it puts the main menu in each
+  window's menu bar, shows context menus and pop-up buttons' menus as
+  Windows' own, and sends the action of what was chosen.
 - **Collaborates with:** `VTAppearance`, `VTPalette`, `VTDrawing`,
-  `VTControlImages`, `VTInteraction`.
+  `VTControlImages`, `VTInteraction`, `VTNativeMenu`, `VTWindowChrome`.
 
 ### VTDrawing
 - **Knows:** its palette.
@@ -74,6 +87,24 @@ out again.
 - **Does:** makes GNUstep's named check box and radio button images draw
   through a `VTDrawing`, so every cell showing them follows the appearance.
 - **Collaborates with:** `VTDrawing`.
+
+### VTNativeMenu (Windows)
+- **Knows:** the NSMenu it builds from, and the item each command of the
+  menus it built stands for.
+- **Does:** builds a menu bar or a pop-up, its items enabled, checked and
+  nested as the NSMenu's are.
+- **Collaborates with:** `NSMenuItem (VTNativeMenu)`, which decides an
+  item's title as Windows shows it: the letter that chooses it, and its
+  shortcut ("&Save\tCtrl+S").
+
+### VTWindowChrome (Windows)
+- **Knows:** the colours of the menu bar, and whether title bars and
+  pop-up menus are dark.
+- **Does:** sets a window's title bar dark or light (DWM), the
+  application's pop-up menus (uxtheme's preferred mode), and draws a
+  window's menu bar on the window's background (WM_UAHDRAWMENU,
+  WM_UAHDRAWMENUITEM); leaves all of it to Windows in high contrast.
+- **Collaborates with:** `VTPalette`.
 
 ### VTAppearance
 - **Knows:** light or dark, the accent's seven shades, whether high contrast
@@ -96,4 +127,5 @@ out again.
 ### VTSystemSettings
 - **Does:** reads Windows' AppsUseLightTheme, AccentPalette, high contrast
   colours and message font; off Windows answers as Windows does with nothing
-  set (the `VitreDark` default stands for dark mode).
+  set. The `VitreDark` default, where it is set, decides light or dark in
+  place of Windows' setting.

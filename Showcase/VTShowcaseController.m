@@ -1,5 +1,9 @@
 #import "VTShowcaseController.h"
 
+/* Whether a picture the snapshot was to write could not be written: the
+   application then exits with a failure. */
+static BOOL snapshotFailed = NO;
+
 #ifdef _WIN32
 #include <windows.h>
 
@@ -93,6 +97,7 @@ VTCaptureDialog(HWND unused, UINT message, UINT_PTR timer, DWORD time)
   if (![png writeToFile: dialogSnapshotPath atomically: YES])
     {
       NSLog(@"Showcase: could not write %@", dialogSnapshotPath);
+      snapshotFailed = YES;
     }
   if (dialogAnswer != VTSendOK)
     {
@@ -240,6 +245,7 @@ VTChildren(id item)
   if (![png writeToFile: path atomically: YES])
     {
       NSLog(@"Showcase: could not write %@", path);
+      snapshotFailed = YES;
     }
 }
 
@@ -253,8 +259,16 @@ VTChildren(id item)
   [viewsWindow makeKeyAndOrderFront: self];
   [self writeWindow: viewsWindow toFile: views];
 #ifdef _WIN32
-  [self writeDialogsNextTo: path];
+  if ([[NSUserDefaults standardUserDefaults]
+        boolForKey: @"VitreSnapshotDialogs"])
+    {
+      [self writeDialogsNextTo: path];
+    }
 #endif
+  if (snapshotFailed)
+    {
+      exit(EXIT_FAILURE);
+    }
   [NSApp terminate: self];
 }
 

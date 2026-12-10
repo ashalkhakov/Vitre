@@ -4,8 +4,10 @@
    browser, tabs, boxes) and the File menu's panels (open, save as, page
    setup, print); with the VitreSnapshot default set to a path, writes the
    controls window there as a PNG, the views window next to it
-   (name-views.png) and, on Windows, each panel (name-open.png,
-   name-save.png, name-pagesetup.png, name-print.png), and quits. It is the views' data source: a few
+   (name-views.png) and, on Windows with VitreSnapshotDialogs set, each
+   panel (name-open.png, name-save.png, name-pagesetup.png,
+   name-print.png), answering it with key presses; then quits, with a
+   failure if a picture could not be written. It is the views' data source: a few
    files and folders. */
 @interface VTShowcaseController : NSObject
 {

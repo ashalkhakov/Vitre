@@ -20,6 +20,24 @@ make install                 # into $(GNUSTEP_LIBRARY)/Themes
 make check                   # the tests: an XCTest bundle (tools-xctest)
 ```
 
+## Installing a release
+
+Each release has Vitre.theme built for each Windows GNUstep, since a theme
+loads only into the GNUstep it was built with:
+
+| Your GNUstep | The zip |
+|---|---|
+| MSYS2's packages, CLANG64 | `vitre-<version>-msys2-clang64-x86_64.zip` |
+| MSYS2's packages, UCRT64 | `vitre-<version>-msys2-ucrt64-x86_64.zip` |
+| MSYS2's packages, MINGW64 | `vitre-<version>-msys2-mingw64-x86_64.zip` |
+| gnustep/tools-windows-msvc, built with its GUI | `vitre-<version>-msvc-x64.zip` |
+
+Unzip it into a `Themes` folder GNUstep searches: your own,
+`%USERPROFILE%\GNUstep\Library\Themes`, or the system's
+(`gnustep-config --variable=GNUSTEP_SYSTEM_LIBRARY`, then `Themes`).
+Applications that bundle Vitre on our GNUstep stack take
+`vitre-<version>-windows-clang64-x86_64.tar.xz`.
+
 ## Using it
 
 For every application of a user:
@@ -47,9 +65,10 @@ openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme"
 
 With `-VitreSnapshot file.png` it writes the controls window to that
 picture and the views window to `file-views.png`, and quits (on Windows
-the whole window, frame and menu bar too, and then each dialog to
-`file-open.png`, `file-save.png`, `file-pagesetup.png` and
-`file-print.png`; that needs a desktop session);
+the whole window, frame and menu bar too, which needs a desktop session;
+with `-VitreSnapshotDialogs YES` also each dialog, to `file-open.png`,
+`file-save.png`, `file-pagesetup.png` and `file-print.png`, answered with
+key presses);
 `-VitreDark YES` shows them dark.
 
 ## Where its colours come from
@@ -60,6 +79,14 @@ microsoft-ui-xaml's `Common_themeresources_any.xaml` and the controls'
 which token each part of a control takes in each state. The accent and its shades are the ones Windows keeps
 (`AccentPalette`), and in a contrast theme every colour is one the theme
 sets.
+
+## How it is checked
+
+Every push is built on each GNUstep above, on our own stack (Linux and
+Windows), and on Ubuntu's packages; the tests run where GNUstep's XCTest
+builds (it needs blocks, which GCC lacks), and everywhere the Showcase
+runs with the theme and its windows are kept with the run
+([.github/workflows/build.yml](.github/workflows/build.yml)).
 
 How the code is laid out, and which object does what:
 [docs/DESIGN.md](docs/DESIGN.md).

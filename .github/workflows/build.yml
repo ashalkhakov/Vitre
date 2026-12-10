@@ -1,0 +1,284 @@
+name: Build
+
+# Vitre, built and tested on every GNUstep it is for, by its own makefiles
+# (make, make check, make -C Showcase):
+#
+#   our stack     gnustep-release-actions' workflows, on the patched stack
+#                 of .github/pins.env, Linux and Windows (CLANG64): built,
+#                 tested, installed, and published as an archive
+#                 (vitre-<version>-ubuntu22.04-<arch>.tar.xz,
+#                 vitre-<version>-windows-clang64-x86_64.tar.xz) for the
+#                 applications that bundle it;
+#   MSYS2         its own GNUstep packages, in CLANG64 (clang, libobjc2),
+#                 UCRT64 and MINGW64 (GCC and its runtime): built, the
+#                 Showcase run with the theme and its windows written; tested
+#                 where XCTest builds (it needs blocks, which GCC lacks);
+#   MSVC          gnustep/tools-windows-msvc with its GUI, built here (it
+#                 publishes none) and cached: built, tested, the Showcase run;
+#   Ubuntu        its own GNUstep packages (GCC): built, the Showcase run.
+#
+# Every Windows build of the theme is uploaded as Vitre.theme in a zip, with
+# the Showcase's pictures; for a v* tag (or a run started by hand with one)
+# the zips are attached to the tag's release (a pre-release when the tag has
+# a '-'): vitre-<version>-msys2-<clang64|ucrt64|mingw64>-x86_64.zip and
+# vitre-<version>-msvc-x64.zip, each for the GNUstep it was built with.
+on:
+  push:
+    branches-ignore: ['copilot/**']
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'A v* tag to build and release (empty: this branch, as artifacts)'
+        required: false
+        default: ''
+
+# Pushes only: a push to a branch already shows its checks on the branch's
+# pull request. A newer push supersedes the run before it; a release is
+# never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  # GNUstep's XCTest, built from source where the GNUstep has none.
+  XCTEST_COMMIT: 5c84fc34da8275739dd2e26f9deb7bb0845ca2e1
+  # The MSVC toolchain's scripts; the GNUstep they build is cached by it.
+  MSVC_TOOLCHAIN_COMMIT: 84c3959b48ba03d475a5c639306bedda8d56d28e
+
+jobs:
+  linux:
+    uses: ashalkhakov/gnustep-release-actions/.github/workflows/linux.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+      library: true
+
+  windows:
+    uses: ashalkhakov/gnustep-release-actions/.github/workflows/windows.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+      library: true
+    secrets: inherit
+
+  msys2:
+    name: MSYS2's GNUstep (${{ matrix.msystem }})
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - msystem: CLANG64
+            toolchain: clang
+            tests: true
+          - msystem: UCRT64
+            toolchain: gcc gcc-objc
+            tests: false
+          - msystem: MINGW64
+            toolchain: gcc gcc-objc
+            tests: false
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # A checkout with CRLF line endings breaks the makefiles' shell lines.
+      - name: Line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ashalkhakov/gnustep-release-actions
+          ref: v1
+          path: .release-actions
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: make git zip
+          pacboy: >-
+            ${{ matrix.toolchain }}:p
+            gnustep-make:p gnustep-base:p gnustep-gui:p gnustep-back:p
+
+      - name: Version
+        run: .release-actions/scripts/version.sh
+
+      - name: Stamp the version
+        run: .release-actions/scripts/stamp-version.sh
+
+      - name: make
+        run: make -j"$(nproc)"
+
+      - name: XCTest
+        if: matrix.tests
+        run: |
+          git clone -q https://github.com/gnustep/tools-xctest "$RUNNER_TEMP/xctest"
+          git -C "$RUNNER_TEMP/xctest" checkout -q "$XCTEST_COMMIT"
+          make -C "$RUNNER_TEMP/xctest" -j"$(nproc)"
+          make -C "$RUNNER_TEMP/xctest" install
+
+      - name: make check
+        if: matrix.tests
+        run: make check
+
+      - name: The Showcase, with the theme
+        run: |
+          make -C Showcase -j"$(nproc)"
+          mkdir -p out
+          timeout 300 ./Showcase/Showcase.app/Showcase.exe \
+            -GSTheme "$(cygpath -w "$PWD/Vitre.theme")" \
+            -VitreSnapshot "$(cygpath -w "$PWD/out/showcase.png")"
+          test -s out/showcase.png && test -s out/showcase-views.png
+
+      - name: The theme's zip
+        run: |
+          env=$(echo "${{ matrix.msystem }}" | tr '[:upper:]' '[:lower:]')
+          zip -qr "out/vitre-$APP_VERSION-msys2-$env-x86_64.zip" Vitre.theme
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitre-msys2-${{ matrix.msystem }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: env.TAG != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          prerelease: ${{ contains(env.TAG, '-') }}
+          files: out/*.zip
+
+  msvc:
+    name: The MSVC toolchain's GNUstep (x64)
+    runs-on: windows-2025
+    timeout-minutes: 180
+    env:
+      GNUSTEP_ROOT: C:\GNUstep\x64\Release
+    steps:
+      - name: Line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+          fetch-depth: 0
+          path: source
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ashalkhakov/gnustep-release-actions
+          ref: v1
+          path: .release-actions
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MSYS
+          # Windows' own Clang, Ninja and the like, from PATH.
+          path-type: inherit
+          install: make autoconf automake libtool pkg-config git zip
+
+      - name: The toolchain, from the cache
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: C:\GNUstep\x64\Release
+          key: gnustep-msvc-gui-${{ env.MSVC_TOOLCHAIN_COMMIT }}
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: The toolchain, built with its GUI
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          rmdir /S /Q C:\Strawberry
+          winget install --accept-source-agreements --accept-package-agreements --source winget Ninja-build.Ninja
+          winget install --accept-source-agreements --accept-package-agreements --source winget NASM
+          git clone -q https://github.com/gnustep/tools-windows-msvc "%RUNNER_TEMP%\msvc"
+          git -C "%RUNNER_TEMP%\msvc" checkout -q %MSVC_TOOLCHAIN_COMMIT%
+          cd /d "%RUNNER_TEMP%\msvc"
+          set "BASH=msys2 -c"
+          set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
+          build.bat --type Release --with-gui
+
+      - name: Version
+        shell: msys2 {0}
+        working-directory: source
+        run: ../.release-actions/scripts/version.sh
+
+      - name: Stamp the version
+        shell: msys2 {0}
+        working-directory: source
+        run: ../.release-actions/scripts/stamp-version.sh
+
+      - name: make, make check, and the Showcase with the theme
+        shell: cmd
+        working-directory: source
+        run: |
+          set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%GNUSTEP_ROOT%\bin;%PATH%"
+          msys2 -c "XCTEST_COMMIT=%XCTEST_COMMIT% ./Scripts/msvc-check.sh"
+
+      - name: The theme's zip
+        shell: msys2 {0}
+        working-directory: source
+        run: zip -qr "out/vitre-$APP_VERSION-msvc-x64.zip" Vitre.theme
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitre-msvc-x64
+          path: source/out/*
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: env.TAG != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          prerelease: ${{ contains(env.TAG, '-') }}
+          files: source/out/*.zip
+
+  ubuntu:
+    name: Ubuntu's GNUstep (GCC)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnustep-devel xvfb
+
+      - name: make
+        run: |
+          . /usr/share/GNUstep/Makefiles/GNUstep.sh
+          make -j"$(nproc)"
+
+      - name: The Showcase, with the theme
+        run: |
+          . /usr/share/GNUstep/Makefiles/GNUstep.sh
+          make -C Showcase -j"$(nproc)"
+          mkdir -p out
+          timeout 300 xvfb-run -a -s '-screen 0 1280x1024x24' \
+            ./Showcase/Showcase.app/Showcase -GSTheme "$PWD/Vitre.theme" \
+            -VitreSnapshot "$PWD/out/showcase.png"
+          test -s out/showcase.png && test -s out/showcase-views.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitre-ubuntu
+          path: out/*
+          if-no-files-found: error

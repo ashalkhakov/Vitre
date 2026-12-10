@@ -97,4 +97,29 @@
                         [VTSystemSettings defaultPrinterName]);
 }
 
+/* The theme as built, beside the tests (make check builds it first). */
+- (NSBundle *) builtTheme
+{
+  NSString *path = [[[NSFileManager defaultManager] currentDirectoryPath]
+                     stringByAppendingPathComponent: @"../Vitre.theme"];
+
+  return [NSBundle bundleWithPath: [path stringByStandardizingPath]];
+}
+
+- (void) testTheBuiltThemeHasItsIconAndPreview
+{
+  NSBundle *bundle = [self builtTheme];
+  NSDictionary *info = [bundle infoDictionary];
+  Vitre *theme;
+
+  XCTAssertNotNil(bundle);
+  XCTAssertNotNil([bundle pathForResource:
+    [[info objectForKey: @"GSThemeIcon"] stringByDeletingPathExtension]
+                                   ofType: @"png"]);
+  XCTAssertNotNil([bundle pathForResource:
+    [info objectForKey: @"GSThemePreview"] ofType: nil]);
+  theme = [[[Vitre alloc] initWithBundle: bundle] autorelease];
+  XCTAssertEqualWithAccuracy([[theme icon] size].width, 48.0, 0.01);
+}
+
 @end

@@ -2,6 +2,7 @@
 #import "Vitre.h"
 #import "VTAppearance.h"
 #import "VTPalette.h"
+#import "VTSystemSettings.h"
 
 @interface VitreTests : XCTestCase
 @end
@@ -84,6 +85,16 @@
   XCTAssertFalse([light isEqual: dark]);
   XCTAssertEqualObjects(dark, [[theme palette] solidColorForToken:
                                                  @"SolidBackgroundFillColorBase"]);
+}
+
+- (void) testWindowsDefaultPrinterIsGNUstepsDefaultPrinter
+{
+  NSDictionary *domain;
+
+  domain = [[[self themeWithFont: VTFamily size: 12 dark: NO]
+              infoDictionary] objectForKey: @"GSThemeDomain"];
+  XCTAssertEqualObjects([domain objectForKey: @"GSWIN32DefaultPrinter"],
+                        [VTSystemSettings defaultPrinterName]);
 }
 
 @end

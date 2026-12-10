@@ -24,7 +24,8 @@ VitreTests_OBJC_LIBS += -lXCTest
 ADDITIONAL_OBJCFLAGS += -Wall -Wno-unused-parameter -Wno-import
 
 ifneq ($(filter mingw% windows%,$(GNUSTEP_TARGET_OS)),)
-VitreTests_OBJC_LIBS += -ldwmapi -luser32 -lgdi32 -ladvapi32
+VitreTests_OBJC_LIBS += -ldwmapi -luser32 -lgdi32 -ladvapi32 \
+	-lole32 -luuid -lshell32 -lcomdlg32 -lwinspool
 endif
 
 XCTEST ?= xctest

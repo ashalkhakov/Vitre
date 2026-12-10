@@ -56,9 +56,25 @@
                                     <action selector="saveDocument:" target="-1" id="sc-con-104"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Save As…" keyEquivalent="S" id="sc-itm-106">
+                                <connections>
+                                    <action selector="saveDocumentAs:" target="-1" id="sc-con-106"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Close" keyEquivalent="w" id="sc-itm-105">
                                 <connections>
                                     <action selector="performClose:" target="-1" id="sc-con-105"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-107"/>
+                            <menuItem title="Page Setup…" keyEquivalent="P" id="sc-itm-108">
+                                <connections>
+                                    <action selector="runPageLayout:" target="-1" id="sc-con-108"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Print…" keyEquivalent="p" id="sc-itm-109">
+                                <connections>
+                                    <action selector="print:" target="-1" id="sc-con-109"/>
                                 </connections>
                             </menuItem>
                         </items>

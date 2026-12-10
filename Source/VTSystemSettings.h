@@ -13,9 +13,10 @@
 
 #import <Foundation/Foundation.h>
 
-/* Reads what Settings > Personalization and Accessibility set: the
-   registry's AppsUseLightTheme and AccentPalette, SPI_GETHIGHCONTRAST with
-   GetSysColor, SPI_GETNONCLIENTMETRICS's message font. Off Windows each
+/* Reads what Settings > Personalization, Accessibility and Printers set:
+   the registry's AppsUseLightTheme and AccentPalette, SPI_GETHIGHCONTRAST
+   with GetSysColor, SPI_GETNONCLIENTMETRICS's message font, the default
+   printer. Off Windows each
    answers as Windows does with nothing set. The user default VitreDark (a
    boolean), where it is set, decides light or dark in place of
    AppsUseLightTheme: for one application, or off Windows. */
@@ -31,6 +32,9 @@
    Windows. */
 + (NSString *) messageFontName;
 + (CGFloat) messageFontSize;
+/* The printer Windows prints to unless told otherwise; nil off Windows
+   or when there is none. */
++ (NSString *) defaultPrinterName;
 
 @end
 

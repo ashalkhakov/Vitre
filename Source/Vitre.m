@@ -13,6 +13,7 @@
 #import "VTControlImages.h"
 #import "VTDrawing.h"
 #import "VTPalette.h"
+#import "VTSystemSettings.h"
 #import "VTWindowChrome.h"
 
 @interface Vitre (OriginalMethods)
@@ -198,7 +199,9 @@
 }
 
 /* The theme's defaults (GSThemeDomain) with the system's message font
-   added, so that GNUstep's fonts are the ones Windows' own windows use. */
+   added, so that GNUstep's fonts are the ones Windows' own windows use,
+   and Windows' default printer as GNUstep's (GSWIN32DefaultPrinter: the
+   printing bundle otherwise takes the first printer it finds). */
 - (NSDictionary *) infoDictionary
 {
   if (_info == nil)
@@ -237,6 +240,11 @@
             {
               [domain setObject: bold forKey: @"NSBoldFont"];
             }
+        }
+      if ([VTSystemSettings defaultPrinterName] != nil)
+        {
+          [domain setObject: [VTSystemSettings defaultPrinterName]
+                     forKey: @"GSWIN32DefaultPrinter"];
         }
       [info setObject: domain forKey: @"GSThemeDomain"];
       _info = [info copy];

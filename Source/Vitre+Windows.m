@@ -15,6 +15,7 @@
 #import <GNUstepGUI/GSWindowDecorationView.h>
 #import "VTNativeMenu.h"
 #import "VTWindowChrome.h"
+#import "VTWin32.h"
 
 @interface NSWindow (VTGNUstepPrivate)
 - (GSWindowDecorationView *) windowView;
@@ -55,12 +56,6 @@ static IMP originalOrderWindow = 0;
       originalOrderWindow = [NSWindow instanceMethodForSelector:
                                         @selector(orderWindow:relativeTo:)];
     }
-}
-
-static HWND
-VTWindowHandle(NSWindow *window)
-{
-  return (HWND)(intptr_t)[window windowNumber];
 }
 
 /* Sends a chosen item's action, as GNUstep's own menus do. */

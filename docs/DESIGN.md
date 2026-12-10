@@ -14,7 +14,8 @@ out again.
 | **Information holder** knows facts and answers questions about them | `VTAppearance`, `VTPalette`, `VTInteraction` |
 | **Service provider** does one kind of work on request | `VTDrawing` |
 | **Coordinator** runs a process by asking others, deciding little | `Vitre` |
-| **Interfacer** turns what the system has into objects, and back | `VTSystemSettings`, `VTControlImages`, `VTNativeMenu`, `VTWindowChrome` |
+| **Interfacer** turns what the system has into objects, and back | `VTSystemSettings`, `VTControlImages`, `VTNativeMenu`, `VTWindowChrome`, `VTFileDialog`, `VTPrintDialog` |
+| **Controller** stands in for GNUstep's own, handing work to an interfacer | `VTOpenPanel`, `VTSavePanel`, `VTPrintPanel`, `VTPageLayout` |
 
 ## Where a responsibility goes
 
@@ -47,8 +48,18 @@ out again.
 - **What Windows draws itself** (title bars, the menu bar, pop-up menus)
   is put in Vitre's look by `VTWindowChrome`, and an NSMenu becomes a Win32
   menu through `VTNativeMenu`; only these two, with `VTSystemSettings`,
-  hold Win32 code. `Vitre+Windows` is the theme's side: GSTheme's menu
+  `VTFileDialog`, `VTPrintDialog` and the conversions of `VTWin32`, hold
+  Win32 code. `Vitre+Windows` is the theme's side: GSTheme's menu
   methods, and the window about to show.
+- **Which panel GNUstep makes** for open, save, print and page setup is
+  `Vitre`'s (`Vitre+Panels`): on Windows its own subclasses, which show
+  Windows' dialogs. **Whether Windows' dialog can show a panel** is the
+  panel's (`-vtFitsNativeDialog`): an accessory view, a delegate that
+  hides names, or files and folders chosen together are GNUstep's panel's
+  alone, and it is shown instead. What the panel was given goes into the
+  dialog, and what was chosen comes back, through `VTFileDialog` and
+  `VTPrintDialog`; a print info's paper as Windows numbers it is
+  `NSPrintInfo (VTWindowsPaper)`'s.
 - **When the appearance is read again** is `Vitre`'s: Windows tells no
   GNUstep application that Settings changed, so it reads it whenever the
   application comes to the front and when the backend reactivates the
@@ -66,16 +77,19 @@ out again.
   bar expanded under the pointer, a selection drawn as a list's (outlines)
   or a grid's (tables, browsers); GNUstep's name for the system's font.
 - **Does:** gives GNUstep its system colours (`-colors`) and its defaults,
-  the system's message font among them (`-infoDictionary`); draws buttons,
+  the system's message font and Windows' default printer among them
+  (`-infoDictionary`); draws buttons,
   text boxes, borders, steppers, sliders, progress indicators, scrollers,
   tables and outlines with their headers, browsers, boxes, tab views,
   segmented controls and the focus frame; installs its images when it activates; takes a new
   appearance (`-setAppearance:`), reading Windows' again when the
   application comes to the front. On Windows it puts the main menu in each
   window's menu bar, shows context menus and pop-up buttons' menus as
-  Windows' own, and sends the action of what was chosen.
+  Windows' own, and sends the action of what was chosen; hands GNUstep
+  the open, save, print and page setup panels that show Windows' dialogs.
 - **Collaborates with:** `VTAppearance`, `VTPalette`, `VTDrawing`,
-  `VTControlImages`, `VTInteraction`, `VTNativeMenu`, `VTWindowChrome`.
+  `VTControlImages`, `VTInteraction`, `VTNativeMenu`, `VTWindowChrome`,
+  `VTOpenPanel`, `VTSavePanel`, `VTPrintPanel`, `VTPageLayout`.
 
 ### VTDrawing
 - **Knows:** its palette.
@@ -141,6 +155,38 @@ out again.
 
 ### VTSystemSettings
 - **Does:** reads Windows' AppsUseLightTheme, AccentPalette, high contrast
-  colours and message font; off Windows answers as Windows does with nothing
+  colours, message font and default printer; off Windows answers as Windows does with nothing
   set. The `VitreDark` default, where it is set, decides light or dark in
   place of Windows' setting.
+
+### VTOpenPanel, VTSavePanel (Windows)
+- **Knows:** (an open panel) the paths chosen in Windows' dialog.
+- **Decides:** (`NSSavePanel (VTFileDialog)`) whether Windows' dialog can
+  show the panel; its list of file types as the dialog takes it.
+- **Does:** runs as GNUstep's panel does (modal, as a sheet, with a
+  completion handler), showing Windows' Open or Save As dialog, or
+  GNUstep's panel where that does not fit; answers the paths chosen.
+- **Collaborates with:** `VTFileDialog`.
+
+### VTFileDialog (Windows)
+- **Knows:** the panel it shows, and the paths chosen.
+- **Does:** shows IFileOpenDialog (or its folder picker) or
+  IFileSaveDialog with the panel's title, name label, message, folder,
+  name, file types and options; asks the panel's delegate what GNUstep's
+  panel asks it (a name entered, a name valid, the folder or the selection
+  changed).
+
+### VTPrintPanel, VTPageLayout (Windows)
+- **Does:** runs as GNUstep's print panel and page layout do (modal or as
+  a sheet), showing Windows' Print or Page Setup dialog, or GNUstep's
+  panel when the application added a view of its own.
+- **Collaborates with:** `VTPrintDialog`.
+
+### VTPrintDialog (Windows)
+- **Knows:** the print info it shows.
+- **Does:** shows PrintDlgEx or PageSetupDlg starting on the info's
+  printer, paper, orientation, copies, collation, page range and margins
+  (a DEVMODE and DEVNAMES), and puts what was chosen back in it; asks
+  where a job printed to a file goes.
+- **Collaborates with:** `NSPrintInfo (VTWindowsPaper)`, which knows
+  Windows' paper numbers by their PPD names and sizes.

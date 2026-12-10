@@ -33,7 +33,8 @@ Vitre_RESOURCE_FILES = $(wildcard Resources/*.png)
 ADDITIONAL_OBJCFLAGS += -Wall -Wno-unused-parameter -Wno-import
 
 ifneq ($(filter mingw% windows%,$(GNUSTEP_TARGET_OS)),)
-Vitre_BUNDLE_LIBS += -ldwmapi -luser32 -lgdi32 -ladvapi32
+Vitre_BUNDLE_LIBS += -ldwmapi -luser32 -lgdi32 -ladvapi32 \
+	-lole32 -luuid -lshell32 -lcomdlg32 -lwinspool
 endif
 
 -include GNUmakefile.preamble

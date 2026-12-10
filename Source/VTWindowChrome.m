@@ -14,6 +14,7 @@
 
 #import "VTAppearance.h"
 #import "VTPalette.h"
+#import "VTWin32.h"
 #include <windows.h>
 #include <dwmapi.h>
 
@@ -284,7 +285,7 @@ VTWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 + (void) applyToWindow: (NSWindow *)window
 {
-  HWND hwnd = (HWND)(intptr_t)[window windowNumber];
+  HWND hwnd = VTWindowHandle(window);
   int dark = darkTitleBar ? 1 : 0;
 
   if (hwnd == NULL || !IsWindow(hwnd))

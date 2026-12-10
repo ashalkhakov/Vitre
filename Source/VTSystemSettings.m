@@ -162,4 +162,27 @@ VTMessageFont(LOGFONTW *font)
 #endif
 }
 
++ (NSString *) defaultPrinterName
+{
+#ifdef _WIN32
+  DWORD length = 0;
+  NSMutableData *buffer;
+
+  GetDefaultPrinterW(NULL, &length);
+  if (length == 0)
+    {
+      return nil;
+    }
+  buffer = [NSMutableData dataWithLength: length * sizeof(WCHAR)];
+  if (!GetDefaultPrinterW((WCHAR *)[buffer mutableBytes], &length))
+    {
+      return nil;
+    }
+  return [NSString stringWithCharacters: (const unichar *)[buffer bytes]
+                                 length: wcslen((WCHAR *)[buffer bytes])];
+#else
+  return nil;
+#endif
+}
+
 @end

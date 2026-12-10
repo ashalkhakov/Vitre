@@ -3,7 +3,7 @@
 A GNUstep theme that makes an application look and behave like a native
 Windows 11 one: Fluent's controls in the light or dark mode, accent colour,
 contrast theme and font the user chose in Settings, with Windows' own title
-bars and menus.
+bars, menus, and Open, Save As, Print and Page Setup dialogs.
 
 It is a plain GNUstep theme bundle, written with manual reference counting
 and without blocks, so it builds and runs with any GNUstep on Windows: the
@@ -37,7 +37,8 @@ VitreDark YES`).
 ## Looking at it
 
 `Showcase/` has two windows: controls in every state, and views (a
-table, an outline, a browser, tabs, a group box, a segmented control):
+table, an outline, a browser, tabs, a group box, a segmented control);
+its File menu opens the panels:
 
 ```sh
 make -C Showcase
@@ -46,7 +47,9 @@ openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme"
 
 With `-VitreSnapshot file.png` it writes the controls window to that
 picture and the views window to `file-views.png`, and quits (on Windows
-the whole window, frame and menu bar too; that needs a desktop session);
+the whole window, frame and menu bar too, and then each dialog to
+`file-open.png`, `file-save.png`, `file-pagesetup.png` and
+`file-print.png`; that needs a desktop session);
 `-VitreDark YES` shows them dark.
 
 ## Where its colours come from

@@ -25,11 +25,6 @@ static IMP originalTextFieldBackground = 0;
 #define VTBarSweepSteps 24
 #define VTRingTurnSteps 12
 
-/* Where a text box draws its text: WinUI's TextBox stands its text off
-   its border, more across than up and down. */
-#define VTTextBoxInsetX 4.0
-#define VTTextBoxInsetY 2.0
-
 @implementation Vitre (Controls)
 
 + (void) vtRememberControlMethods
@@ -102,7 +97,7 @@ VTTextBoxState(NSTextField *field)
       case NSLineBorder:
         return NSMakeSize(1, 1);
       case NSBezelBorder:
-        return NSMakeSize(VTTextBoxInsetX, VTTextBoxInsetY);
+        return NSMakeSize(2, 2);
       case NSGrooveBorder:
         return NSMakeSize(2, 2);
       default:

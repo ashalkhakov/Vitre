@@ -3,11 +3,11 @@
 #ifdef _WIN32
 #include <windows.h>
 
-/* The whole window as Windows shows it, its frame and menu bar too. */
+/* A whole Win32 window as Windows shows it, its frame and menu bar
+   too. */
 static NSBitmapImageRep *
-VTWindowPicture(NSWindow *window)
+VTPictureOfHandle(HWND hwnd)
 {
-  HWND hwnd = (HWND)(intptr_t)[window windowNumber];
   NSBitmapImageRep *rep;
   BITMAPINFO info;
   unsigned char *p;
@@ -54,6 +54,71 @@ VTWindowPicture(NSWindow *window)
   DeleteDC(memory);
   ReleaseDC(NULL, screen);
   return rep;
+}
+
+static NSBitmapImageRep *
+VTWindowPicture(NSWindow *window)
+{
+  return VTPictureOfHandle((HWND)(intptr_t)[window windowNumber]);
+}
+
+/* How a dialog is answered once its picture is taken: a file dialog
+   takes only a real Return for OK, the page setup dialog a WM_COMMAND,
+   and the print dialog (WinUI's, its printer list focused) only a real
+   Escape, which cancels it. */
+typedef enum
+{
+  VTPressReturn,
+  VTPressEscape,
+  VTSendOK
+} VTDialogAnswer;
+
+/* Where the dialog shown now is written, and when it is: a thread timer
+   fires inside the dialog's own message loop, takes its picture and
+   answers it. */
+static NSString *dialogSnapshotPath = nil;
+static VTDialogAnswer dialogAnswer = VTSendOK;
+
+static void CALLBACK
+VTCaptureDialog(HWND unused, UINT message, UINT_PTR timer, DWORD time)
+{
+  NSAutoreleasePool *pool = [NSAutoreleasePool new];
+  HWND dialog = GetForegroundWindow();
+  NSData *png;
+
+  KillTimer(NULL, timer);
+  png = [VTPictureOfHandle(dialog)
+          representationUsingType: NSPNGFileType
+                       properties: [NSDictionary dictionary]];
+  if (![png writeToFile: dialogSnapshotPath atomically: YES])
+    {
+      NSLog(@"Showcase: could not write %@", dialogSnapshotPath);
+    }
+  if (dialogAnswer != VTSendOK)
+    {
+      INPUT keys[2];
+
+      memset(keys, 0, sizeof(keys));
+      keys[0].type = keys[1].type = INPUT_KEYBOARD;
+      keys[0].ki.wVk = keys[1].ki.wVk =
+        dialogAnswer == VTPressReturn ? VK_RETURN : VK_ESCAPE;
+      keys[1].ki.dwFlags = KEYEVENTF_KEYUP;
+      SendInput(2, keys, sizeof(INPUT));
+    }
+  else
+    {
+      PostMessage(dialog, WM_COMMAND, IDOK, 0);
+    }
+  [pool release];
+}
+
+static void
+VTCaptureNextDialog(NSString *path, VTDialogAnswer answer)
+{
+  [dialogSnapshotPath release];
+  dialogSnapshotPath = [path copy];
+  dialogAnswer = answer;
+  SetTimer(NULL, 0, 2000, VTCaptureDialog);
 }
 #endif
 
@@ -187,7 +252,94 @@ VTChildren(id item)
   [self writeWindow: window toFile: path];
   [viewsWindow makeKeyAndOrderFront: self];
   [self writeWindow: viewsWindow toFile: views];
+#ifdef _WIN32
+  [self writeDialogsNextTo: path];
+#endif
   [NSApp terminate: self];
+}
+
+#ifdef _WIN32
+/* Shows each of the panels the theme gives (open, save, page setup,
+   print) and writes it next to path as name-<panel>.png. */
+- (void) writeDialogsNextTo: (NSString *)path
+{
+  NSString *base = [path stringByDeletingPathExtension];
+  NSString *folder = [path stringByDeletingLastPathComponent];
+  NSString *chosen = [folder stringByAppendingPathComponent:
+                               @"vitre-open.txt"];
+  NSPrintInfo *info = [NSPrintInfo sharedPrintInfo];
+  NSOpenPanel *open;
+  NSSavePanel *save;
+  NSInteger code;
+
+  [window makeKeyAndOrderFront: self];
+  [@"Vitre" writeToFile: chosen atomically: YES];
+  open = [NSOpenPanel openPanel];
+  [open setAllowedFileTypes: [NSArray arrayWithObjects: @"txt", @"rtf", nil]];
+  [open setDirectory: folder];
+  [open setNameFieldStringValue: [chosen lastPathComponent]];
+  VTCaptureNextDialog([base stringByAppendingString: @"-open.png"],
+                      VTPressReturn);
+  code = [open runModal];
+  NSLog(@"Showcase: open %ld %@", (long)code, [open filenames]);
+  save = [NSSavePanel savePanel];
+  [save setAllowedFileTypes: [NSArray arrayWithObject: @"txt"]];
+  [save setDirectory: folder];
+  [save setNameFieldStringValue: @"vitre-saved"];
+  VTCaptureNextDialog([base stringByAppendingString: @"-save.png"],
+                      VTPressReturn);
+  code = [save runModal];
+  NSLog(@"Showcase: save %ld %@", (long)code, [save filename]);
+  VTCaptureNextDialog([base stringByAppendingString: @"-pagesetup.png"],
+                      VTSendOK);
+  code = [[NSPageLayout pageLayout] runModalWithPrintInfo: info];
+  NSLog(@"Showcase: page setup %ld %@ %@ margins %g %g", (long)code,
+        [info paperName], NSStringFromSize([info paperSize]),
+        [info leftMargin], [info topMargin]);
+  VTCaptureNextDialog([base stringByAppendingString: @"-print.png"],
+                      VTPressEscape);
+  code = [[NSPrintPanel printPanel] runModalWithPrintInfo: info];
+  NSLog(@"Showcase: print %ld %@ copies %@ all %@", (long)code,
+        [[info printer] name],
+        [[info dictionary] objectForKey: NSPrintCopies],
+        [[info dictionary] objectForKey: NSPrintAllPages]);
+}
+#endif
+
+/* The File menu's panels: what was chosen is shown in an alert. */
+
+- (void) openDocument: (id)sender
+{
+  NSOpenPanel *panel = [NSOpenPanel openPanel];
+
+  [panel setAllowsMultipleSelection: YES];
+  [panel setAllowedFileTypes: [NSArray arrayWithObjects: @"txt", @"rtf", nil]];
+  if ([panel runModal] == NSOKButton)
+    {
+      NSRunAlertPanel(@"Open", @"%@", @"OK", nil, nil,
+                      [[panel filenames] componentsJoinedByString: @"\n"]);
+    }
+}
+
+- (void) saveDocumentAs: (id)sender
+{
+  NSSavePanel *panel = [NSSavePanel savePanel];
+
+  [panel setAllowedFileTypes: [NSArray arrayWithObject: @"txt"]];
+  [panel setNameFieldStringValue: @"Report.txt"];
+  if ([panel runModal] == NSOKButton)
+    {
+      NSRunAlertPanel(@"Save As", @"%@", @"OK", nil, nil, [panel filename]);
+    }
+}
+
+- (void) print: (id)sender
+{
+  NSPrintOperation *operation;
+
+  operation = [NSPrintOperation printOperationWithView:
+                                  [[NSApp keyWindow] contentView]];
+  [operation runOperation];
 }
 
 /* The table: the files. */

@@ -5,6 +5,9 @@
 #import "VTWin32.h"
 
 @interface VTNativeMenuTests : XCTestCase
+{
+  CGFloat smallestContent;
+}
 @end
 
 @implementation VTNativeMenuTests
@@ -125,10 +128,17 @@
   return main;
 }
 
+- (void) contentFrameChanged: (NSNotification *)notification
+{
+  smallestContent = MIN(smallestContent,
+                        [[notification object] frame].size.height);
+}
+
 /* Shows a window with theme current and main as the application's main
    menu, sizes its content, lets the run loop finish what that started,
    and answers the window's content height and how much taller than its
-   content the window is beyond its title bar and borders. */
+   content the window is beyond its title bar and borders; the smallest
+   height the content had since it was sized is in smallestContent. */
 - (NSSize) contentAndMenuHeightsOfWindowWithTheme: (Vitre *)theme
                                          mainMenu: (NSMenu *)main
                                             width: (CGFloat)width
@@ -151,6 +161,13 @@
   [window orderFront: nil];
   [NSApp setMainMenu: main];
   [window setContentSize: size];
+  smallestContent = [[window contentView] frame].size.height;
+  [[window contentView] setPostsFrameChangedNotifications: YES];
+  [[NSNotificationCenter defaultCenter]
+    addObserver: self
+       selector: @selector(contentFrameChanged:)
+           name: NSViewFrameDidChangeNotification
+         object: [window contentView]];
   [[NSRunLoop currentRunLoop] runUntilDate:
     [NSDate dateWithTimeIntervalSinceNow: 0.3]];
 
@@ -163,6 +180,7 @@
                   NSMakeRect(0, 0, size.width, size.height)
                               styleMask: style].size.height;
 
+  [[NSNotificationCenter defaultCenter] removeObserver: self];
   [window close];
   [window release];
   [NSApp setMainMenu: previousMenu];
@@ -197,6 +215,7 @@
 
   XCTAssertGreaterThan(bar, GetSystemMetrics(SM_CYMENU) + 1);
   XCTAssertEqualWithAccuracy(heights.width, 180, 0.5);
+  XCTAssertEqualWithAccuracy(smallestContent, 180, 0.5);
   XCTAssertEqualWithAccuracy(heights.height, bar, 0.5);
 }
 

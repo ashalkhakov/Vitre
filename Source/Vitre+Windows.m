@@ -87,9 +87,10 @@ VTPerform(NSMenuItem *item)
   [[NSApp mainMenu] update];
 }
 
-- (float) menuHeightForWindow: (NSWindow *)window
+/* The height a window's menu bar takes now, on all its rows. */
+static CGFloat
+VTMenuBarHeight(HWND hwnd)
 {
-  HWND hwnd = VTWindowHandle(window);
   MENUBARINFO info;
 
   memset(&info, 0, sizeof(info));
@@ -100,6 +101,22 @@ VTPerform(NSMenuItem *item)
       return info.rcBar.bottom - info.rcBar.top;
     }
   return GetSystemMetrics(SM_CYMENU);
+}
+
+/* The room the window has for its menu bar, which changes only with the
+   window's height (-vtFitMenuBarOfWindow:): were it the bar's height as
+   Windows wraps it, the content would shrink and grow back, and its
+   views be laid out for the smaller size in between. */
+- (float) menuHeightForWindow: (NSWindow *)window
+{
+  HWND hwnd = VTWindowHandle(window);
+  HANDLE given = hwnd == NULL ? NULL : GetPropW(hwnd, VTMenuHeightProperty);
+
+  if (given != NULL)
+    {
+      return (CGFloat)(intptr_t)given;
+    }
+  return VTMenuBarHeight(hwnd);
 }
 
 - (void) updateMenu: (NSMenu *)menu forWindow: (NSWindow *)window
@@ -154,7 +171,7 @@ VTPerform(NSMenuItem *item)
       return;
     }
   given = (CGFloat)(intptr_t)GetPropW(hwnd, VTMenuHeightProperty);
-  height = [self menuHeightForWindow: window];
+  height = VTMenuBarHeight(hwnd);
   if (height != given)
     {
       SetPropW(hwnd, VTMenuHeightProperty, (HANDLE)(intptr_t)height);

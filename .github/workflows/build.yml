@@ -189,7 +189,7 @@ jobs:
 
       - name: The toolchain, from the cache
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: C:\GNUstep\x64\Release
           key: gnustep-msvc-gui-${{ env.MSVC_TOOLCHAIN_COMMIT }}-${{ hashFiles('source/.github/msvc-patches/*') }}
@@ -212,6 +212,13 @@ jobs:
           set "BASH=msys2 -c"
           set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
           build.bat --type Release --with-gui --patches "%GITHUB_WORKSPACE%\source\.github\msvc-patches"
+
+      - name: The toolchain, into the cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\GNUstep\x64\Release
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: Version
         shell: msys2 {0}

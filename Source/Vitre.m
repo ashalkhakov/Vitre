@@ -17,6 +17,7 @@
 
 @interface Vitre (OriginalMethods)
 + (void) vtRememberButtonMethods;
++ (void) vtRememberControlMethods;
 + (void) vtRememberEventMethods;
 + (void) vtRememberWindowMethods;
 @end
@@ -28,6 +29,7 @@
   if (self == [Vitre class])
     {
       [self vtRememberButtonMethods];
+      [self vtRememberControlMethods];
       [self vtRememberEventMethods];
       [self vtRememberWindowMethods];
     }

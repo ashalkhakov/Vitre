@@ -10,7 +10,8 @@
 
 #import "VTInteraction.h"
 
-/* Whether view is one that draws a hover state: a bordered button. */
+/* Whether view is one that draws a hover state: a bordered button, a text
+   box, a slider. */
 static BOOL
 VTShowsHover(NSView *view)
 {
@@ -20,6 +21,14 @@ VTShowsHover(NSView *view)
 
       return [cell isKindOfClass: [NSButtonCell class]]
         && [cell isBordered] && [cell isEnabled];
+    }
+  if ([view isKindOfClass: [NSTextField class]])
+    {
+      return [(NSTextField *)view isBezeled] && [(NSTextField *)view isEnabled];
+    }
+  if ([view isKindOfClass: [NSSlider class]])
+    {
+      return [(NSSlider *)view isEnabled];
     }
   return NO;
 }
@@ -42,6 +51,30 @@ VTShowsHover(NSView *view)
   return _hovered;
 }
 
+- (NSView *) pressedView
+{
+  return _pressed;
+}
+
+- (VTControlState) stateOfCell: (NSCell *)cell
+{
+  NSView *view = [cell controlView];
+
+  if (![cell isEnabled])
+    {
+      return VTStateDisabled;
+    }
+  if ([cell isHighlighted])
+    {
+      return VTStatePressed;
+    }
+  if (view != nil && view == _hovered)
+    {
+      return VTStateHover;
+    }
+  return VTStateRest;
+}
+
 - (BOOL) showsKeyboardCues
 {
   return _keyboardCues;
@@ -53,6 +86,22 @@ VTShowsHover(NSView *view)
     {
       [_hovered release];
       _hovered = nil;
+    }
+  if (view == _pressed)
+    {
+      [_pressed release];
+      _pressed = nil;
+    }
+}
+
+- (void) setPressed: (NSView *)view
+{
+  if (view != _pressed)
+    {
+      [_pressed setNeedsDisplay: YES];
+      [_pressed release];
+      _pressed = [view retain];
+      [_pressed setNeedsDisplay: YES];
     }
 }
 
@@ -120,6 +169,10 @@ VTShowsHover(NSView *view)
         [self setKeyboardCues: YES inWindow: [event window]];
         break;
       case NSLeftMouseDown:
+        [self setKeyboardCues: NO inWindow: [event window]];
+        [self setHovered: [self viewUnderEvent: event]];
+        [self setPressed: _hovered];
+        break;
       case NSRightMouseDown:
       case NSOtherMouseDown:
         [self setKeyboardCues: NO inWindow: [event window]];
@@ -127,11 +180,13 @@ VTShowsHover(NSView *view)
         break;
       case NSMouseMoved:
       case NSLeftMouseUp:
+        [self setPressed: nil];
         [self setHovered: [self viewUnderEvent: event]];
         break;
       case NSMouseExited:
         if ([event window] == [_hovered window])
           {
+            [self setPressed: nil];
             [self setHovered: nil];
           }
         break;

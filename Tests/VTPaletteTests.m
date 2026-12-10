@@ -84,6 +84,34 @@ VTARGB(NSColor *color)
                  0xE6u);
 }
 
+- (void) testTheAccentsShadesAreTokens
+{
+  XCTAssertEqual(VTARGB([[self paletteDark: NO]
+                          colorForToken: @"SystemAccentColorDark1"]),
+                 0xFF0067C0u);
+  XCTAssertEqual(VTARGB([[self paletteDark: NO]
+                          colorForToken: @"SystemAccentColor"]),
+                 0xFF0078D4u);
+  XCTAssertNil([[self paletteDark: NO] colorForToken: @"SystemAccentColorDark9"]);
+}
+
+- (void) testAFocusedTextBoxsBorderHasATwoPixelAccentEdge
+{
+  VTPalette *palette = [self paletteDark: NO];
+  NSString *token = [palette tokenForPart: @"TextControlBorderBrush"
+                                    state: VTStateFocused];
+  VTElevationBorder border;
+
+  XCTAssertEqualObjects(token, @"TextControlElevationBorderFocused");
+  XCTAssertTrue([palette isElevationBorder: token border: &border]);
+  XCTAssertEqual(border.edgeWidth, 2.0);
+  XCTAssertTrue(border.edgeAtBottom);
+  XCTAssertEqual(VTARGB(border.edge), 0xFF0067C0u);
+  XCTAssertTrue([[self paletteDark: YES] isElevationBorder: token
+                                                     border: &border]);
+  XCTAssertEqual(VTARGB(border.edge), 0xFF4CC2FFu);
+}
+
 - (void) testUnknownTokenHasNoColour
 {
   XCTAssertNil([[self paletteDark: NO] colorForToken: @"NoSuchToken"]);

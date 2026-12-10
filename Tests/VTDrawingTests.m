@@ -34,6 +34,13 @@ VTNear(unsigned int a, unsigned int b)
   return YES;
 }
 
+/* Mostly the red a glyph was drawn in, its edges smoothed. */
+static BOOL
+VTReddish(unsigned int rgb)
+{
+  return ((rgb >> 16) & 0xff) > 0xC0 && ((rgb >> 8) & 0xff) < 0x60;
+}
+
 @interface VTDrawingTests : XCTestCase
 {
   VTDrawing *drawing;
@@ -228,6 +235,109 @@ VTNear(unsigned int a, unsigned int b)
   XCTAssertTrue(VTNear([self pixelAtX: 30 y: 2],
                        [self solid: @"FocusStrokeColorInner"]),
                 @"%06x", [self pixelAtX: 30 y: 2]);
+}
+
+- (void) testAFocusedTextBoxHasAnAccentLineAlongItsBottom
+{
+  [self beginWidth: 100 height: 24];
+  [drawing drawTextFieldInRect: NSMakeRect(0, 0, 100, 24)
+                         state: VTStateFocused];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 0], 0x0067C0),
+                @"%06x", [self pixelAtX: 50 y: 0]);
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 1], 0x0067C0),
+                @"%06x", [self pixelAtX: 50 y: 1]);
+  XCTAssertFalse(VTNear([self pixelAtX: 50 y: 23], 0x0067C0),
+                 @"%06x", [self pixelAtX: 50 y: 23]);
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 12],
+                       [self solid: @"ControlFillColorInputActive"]),
+                @"%06x", [self pixelAtX: 50 y: 12]);
+}
+
+- (void) testATextBoxAtRestIsDarkerAlongItsBottom
+{
+  unsigned int top, bottom;
+
+  [self beginWidth: 100 height: 24];
+  [drawing drawTextFieldInRect: NSMakeRect(0, 0, 100, 24)
+                         state: VTStateRest];
+  [self end];
+  top = [self pixelAtX: 50 y: 23];
+  bottom = [self pixelAtX: 50 y: 0];
+  XCTAssertTrue((bottom & 0xff) < (top & 0xff), @"top %06x bottom %06x",
+                top, bottom);
+}
+
+- (void) testTheChevronIsDrawnPointingWhereAsked
+{
+  NSRect rect = NSMakeRect(0, 0, 12, 12);
+
+  [self beginWidth: 12 height: 12];
+  [drawing drawChevronInRect: rect
+                    pointing: NSMinYEdge
+                       color: [NSColor redColor]];
+  [self end];
+  /* A downward chevron's tip is below its middle, its arms above. */
+  XCTAssertTrue(VTReddish([self pixelAtX: 6 y: 4]),
+                @"%06x", [self pixelAtX: 6 y: 4]);
+  XCTAssertFalse(VTReddish([self pixelAtX: 6 y: 8]),
+                 @"%06x", [self pixelAtX: 6 y: 8]);
+}
+
+- (void) testASliderFillsUpToItsValueWithTheAccent
+{
+  [self beginWidth: 200 height: 24];
+  [drawing drawSliderTrackInRect: NSMakeRect(0, 0, 200, 24)
+                         toValue: 100
+                           state: VTStateRest];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 12], 0x0067C0),
+                @"%06x", [self pixelAtX: 50 y: 12]);
+  XCTAssertTrue(VTNear([self pixelAtX: 150 y: 12],
+                       [self solid: @"ControlStrongFillColorDefault"]),
+                @"%06x", [self pixelAtX: 150 y: 12]);
+}
+
+- (void) testASliderThumbIsAnAccentDotInAWhiteRing
+{
+  [self beginWidth: 20 height: 20];
+  [drawing drawSliderThumbInRect: NSMakeRect(0, 0, 20, 20)
+                           state: VTStateRest];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 10 y: 10], 0x0067C0),
+                @"%06x", [self pixelAtX: 10 y: 10]);
+  XCTAssertTrue(VTNear([self pixelAtX: 10 y: 2], 0xFFFFFF),
+                @"%06x", [self pixelAtX: 10 y: 2]);
+}
+
+- (void) testAProgressBarFillsItsFractionOverItsTrack
+{
+  [self beginWidth: 200 height: 20];
+  [drawing drawProgressBarInRect: NSMakeRect(0, 0, 200, 20) fraction: 0.5];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 50 y: 9], 0x0067C0),
+                @"%06x", [self pixelAtX: 50 y: 9]);
+  XCTAssertTrue(VTNear([self pixelAtX: 150 y: 9],
+                       [self solid: @"ControlStrongStrokeColorDefault"]),
+                @"%06x", [self pixelAtX: 150 y: 9]);
+  XCTAssertTrue(VTNear([self pixelAtX: 150 y: 15],
+                       [self solid: @"SolidBackgroundFillColorBase"]),
+                @"%06x", [self pixelAtX: 150 y: 15]);
+}
+
+- (void) testAProgressRingStartsAtTheTop
+{
+  [self beginWidth: 32 height: 32];
+  [drawing drawProgressRingInRect: NSMakeRect(0, 0, 32, 32)
+                         fraction: 0
+                    indeterminate: YES
+                            phase: 0];
+  [self end];
+  XCTAssertTrue(VTNear([self pixelAtX: 17 y: 30], 0x0067C0),
+                @"%06x", [self pixelAtX: 17 y: 30]);
+  XCTAssertTrue(VTNear([self pixelAtX: 16 y: 1],
+                       [self solid: @"SolidBackgroundFillColorBase"]),
+                @"%06x", [self pixelAtX: 16 y: 1]);
 }
 
 @end

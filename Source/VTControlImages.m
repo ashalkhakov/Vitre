@@ -15,6 +15,8 @@
 /* Room after the box, so that a title next to it stands off as Windows'
    does (8 pixels; GNUstep's cells add 2). */
 #define VTControlImageGap 6.0
+#define VTChevronSide 12.0
+#define VTThumbSide 20.0
 
 /* The drawers of the installed images, kept while their images are. */
 static NSMutableDictionary *installed = nil;
@@ -24,7 +26,27 @@ static NSMutableDictionary *installed = nil;
 + (NSArray *) names
 {
   return [NSArray arrayWithObjects: @"GSSwitch", @"GSSwitchSelected",
-                  @"GSSwitchMixed", @"GSRadio", @"GSRadioSelected", nil];
+                  @"GSSwitchMixed", @"GSRadio", @"GSRadioSelected",
+                  @"common_Nibble", @"common_3DArrowDown",
+                  @"common_3DArrowUp", @"common_3DArrowLeft",
+                  @"common_3DArrowRight", @"common_SliderHoriz",
+                  @"common_SliderVert", nil];
+}
+
+/* The size of the named image. */
+static NSSize
+VTImageSize(NSString *name)
+{
+  if ([name hasPrefix: @"common_Slider"])
+    {
+      return NSMakeSize(VTThumbSide, VTThumbSide);
+    }
+  if ([name hasPrefix: @"common_"])
+    {
+      return NSMakeSize(VTChevronSide, VTChevronSide);
+    }
+  return NSMakeSize(VTControlImageSide + VTControlImageGap,
+                    VTControlImageSide);
 }
 
 - (id) initWithName: (NSString *)name drawing: (VTDrawing *)drawing
@@ -46,28 +68,44 @@ static NSMutableDictionary *installed = nil;
 
 - (void) drawRepresentation: (NSCustomImageRep *)rep
 {
-  NSRect rect = NSMakeRect(0, 0, VTControlImageSide, VTControlImageSide);
+  NSSize size = VTImageSize(_name);
+  NSRect rect = NSMakeRect(0, 0, size.width, size.height);
 
   if ([_name hasPrefix: @"GSRadio"])
     {
+      rect.size.width = VTControlImageSide;
       [_drawing drawRadioButtonInRect: rect
                                    on: [_name hasSuffix: @"Selected"]
                                 state: VTStateRest];
     }
-  else
+  else if ([_name hasPrefix: @"GSSwitch"])
     {
       VTControlValue value = [_name hasSuffix: @"Selected"] ? VTValueOn
         : [_name hasSuffix: @"Mixed"] ? VTValueMixed : VTValueOff;
 
+      rect.size.width = VTControlImageSide;
       [_drawing drawCheckBoxInRect: rect value: value state: VTStateRest];
+    }
+  else if ([_name hasPrefix: @"common_Slider"])
+    {
+      [_drawing drawSliderThumbInRect: rect state: VTStateRest];
+    }
+  else
+    {
+      NSRectEdge edge = [_name hasSuffix: @"Up"] ? NSMaxYEdge
+        : [_name hasSuffix: @"Left"] ? NSMinXEdge
+        : [_name hasSuffix: @"Right"] ? NSMaxXEdge : NSMinYEdge;
+
+      [_drawing drawChevronInRect: rect
+                         pointing: edge
+                            color: [[_drawing palette] colorForToken:
+                                                 @"TextFillColorSecondary"]];
     }
 }
 
 + (void) installWithDrawing: (VTDrawing *)drawing
 {
   NSEnumerator *e = [[self names] objectEnumerator];
-  NSSize size = NSMakeSize(VTControlImageSide + VTControlImageGap,
-                           VTControlImageSide);
   NSString *name;
 
   if (installed == nil)
@@ -77,6 +115,7 @@ static NSMutableDictionary *installed = nil;
   while ((name = [e nextObject]) != nil)
     {
       NSImage *image = [NSImage imageNamed: name];
+      NSSize size = VTImageSize(name);
       VTControlImages *drawer;
       NSCustomImageRep *rep;
       NSArray *reps;

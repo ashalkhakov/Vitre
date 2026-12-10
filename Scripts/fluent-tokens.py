@@ -11,12 +11,15 @@ From the first file:
                   as 0xAARRGGBB, and the system colour high contrast takes.
   VTAccentTokens  the tokens whose brush is an accent shade: the shade and
                   opacity of each theme.
-  VTElevations    the elevation borders (ControlElevationBorder and the
-                  like): the token of their one-pixel edge, of the rest, and
-                  whether the edge is at the bottom in each theme.
+From all of them:
+  VTElevations    the elevation borders (ControlElevationBorder,
+                  TextControlElevationBorder and the like): the token of
+                  their edge in each theme, of the rest, the edge's width,
+                  and whether the edge is at the bottom in each theme.
 From the others:
   VTParts         each part of a control (ButtonBackground, ...) with the
-                  brush of its four states: rest, PointerOver, Pressed,
+                  brush of its four states: rest, PointerOver, Pressed
+                  (Focused for a text control, which is never pressed),
                   Disabled.
 """
 import re
@@ -28,6 +31,7 @@ SYSTEM = ["Window", "WindowText", "Highlight", "HighlightText",
           "ButtonFace", "ButtonText", "GrayText", "Hotlight"]
 SHADES = ["Light3", "Light2", "Light1", "", "Dark1", "Dark2", "Dark3"]
 STATES = ["", "PointerOver", "Pressed", "Disabled"]
+FOCUSED = "Focused"
 REF = re.compile(r"\{(?:Static|Theme)Resource (\w+)\}")
 
 
@@ -74,7 +78,8 @@ def token_of(brush):
 
 
 def elevation(g):
-    """(edge token, body token, edge at the bottom) of a gradient border."""
+    """(edge token, body token, edge width, edge at the bottom) of a
+    gradient border."""
     stops = []
     for s in g.iter():
         if s.tag.endswith("GradientStop"):
@@ -82,12 +87,17 @@ def elevation(g):
                           REF.search(s.get("Color")).group(1)))
     flipped = any(t.tag.endswith("ScaleTransform") and t.get("ScaleY") == "-1"
                   for t in g.iter())
-    stops.sort()
+    # Stops at one offset keep their order: the first one's colour ends
+    # there, the next one's begins.
+    stops.sort(key=lambda stop: stop[0])
     if g.get("MappingMode") == "RelativeToBoundingBox":
         # Its lower part takes the last stop's colour.
-        return stops[-1][1], stops[0][1], True
-    # Absolute over three pixels: the first stop's colour is the edge.
-    return stops[0][1], stops[-1][1], flipped
+        return stops[-1][1], stops[0][1], 1, True
+    # Absolute over a few pixels: the first stop's colour is the edge, as
+    # far as its offset reaches.
+    length = float(g.get("EndPoint").split(",")[1])
+    return stops[0][1], stops[-1][1], max(1, round(stops[0][0] * length)), \
+        flipped
 
 
 def main():
@@ -124,27 +134,36 @@ def main():
     print("};")
     print()
     print("static const VTElevation VTElevations[] = {")
-    for brush in sorted(dark_g):
-        if brush not in light_g or not brush.endswith("ElevationBorderBrush"):
-            continue
-        de, db, dbottom = elevation(dark_g[brush])
-        le, lb, lbottom = elevation(light_g[brush])
-        if (de, db) != (le, lb):
-            sys.exit("%s: its stops differ between themes" % brush)
-        print('  {"%s", "%s", "%s", %s, %s},'
-              % (token_of(brush), de, db,
-                 "YES" if dbottom else "NO", "YES" if lbottom else "NO"))
+    gradients = [(dark_g, light_g)]
+    for path in sys.argv[2:]:
+        control = dictionaries(path)
+        gradients.append((entries(control["Default"])[2],
+                          entries(control["Light"])[2]))
+    for dark, light in gradients:
+        for brush in sorted(dark):
+            if brush not in light or "ElevationBorder" not in brush:
+                continue
+            de, db, dw, dbottom = elevation(dark[brush])
+            le, lb, lw, lbottom = elevation(light[brush])
+            if (db, dw) != (lb, lw):
+                sys.exit("%s: its body or width differ between themes" % brush)
+            print('  {"%s", "%s", "%s", "%s", %d, %s, %s},'
+                  % (token_of(brush), de, le, db, dw,
+                     "YES" if dbottom else "NO", "YES" if lbottom else "NO"))
     print("};")
     print()
     print("static const VTPart VTParts[] = {")
     for path in sys.argv[2:]:
         light = entries(dictionaries(path)["Light"])[1]
+        def states(k):
+            third = "Pressed" if k + "Pressed" in light else FOCUSED
+            return ["", "PointerOver", third, "Disabled"]
         parts = sorted(k for k in light
-                       if not any(k.endswith(s) for s in STATES[1:])
-                       and all(k + s in light for s in STATES))
+                       if not any(k.endswith(s) for s in STATES[1:] + [FOCUSED])
+                       and all(k + s in light for s in states(k)))
         for part in parts:
             names = []
-            for s in STATES:
+            for s in states(part):
                 m = REF.search(light[part + s][0])
                 if m is None:
                     break

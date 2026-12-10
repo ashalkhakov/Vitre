@@ -6,5 +6,11 @@
 {
   IBOutlet NSWindow *window;
   IBOutlet NSButton *mixedCheckBox;
+  IBOutlet NSProgressIndicator *determinateBar;
+  IBOutlet NSProgressIndicator *indeterminateBar;
+  IBOutlet NSProgressIndicator *spinner;
+  IBOutlet NSSlider *slider;
+  IBOutlet NSSlider *disabledSlider;
+  IBOutlet NSSlider *verticalSlider;
 }
 @end

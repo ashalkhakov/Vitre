@@ -64,9 +64,18 @@ VTWindowPicture(NSWindow *window)
   NSString *snapshot;
 
   [NSBundle loadNibNamed: @"ShowcaseWindow" owner: self];
-  /* GNUstep reads a XIB's mixed state as on (NSCell keeps one bit of it). */
+  /* GNUstep reads a XIB's mixed state as on (NSCell keeps one bit of it),
+     neither a slider's value nor a progress indicator's, and hides a
+     stopped progress indicator the XIB says to display. */
   [mixedCheckBox setAllowsMixedState: YES];
   [mixedCheckBox setState: NSMixedState];
+  [slider setDoubleValue: 40];
+  [disabledSlider setDoubleValue: 70];
+  [verticalSlider setDoubleValue: 30];
+  [determinateBar setDoubleValue: 40];
+  [determinateBar setDisplayedWhenStopped: YES];
+  [indeterminateBar startAnimation: self];
+  [spinner startAnimation: self];
   [window makeKeyAndOrderFront: self];
   snapshot = [[NSUserDefaults standardUserDefaults]
                stringForKey: @"VitreSnapshot"];

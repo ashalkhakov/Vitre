@@ -29,10 +29,10 @@ endif
 
 XCTEST ?= xctest
 
-.PHONY: run-tests
-run-tests: all
-	$(XCTEST) "$(BUNDLE_NAME).bundle"
-
 -include GNUmakefile.preamble
 include $(GNUSTEP_MAKEFILES)/bundle.make
 -include GNUmakefile.postamble
+
+.PHONY: run-tests
+run-tests: all
+	$(XCTEST) "$(BUNDLE_NAME).bundle"

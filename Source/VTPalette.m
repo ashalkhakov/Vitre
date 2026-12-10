@@ -33,8 +33,10 @@ typedef struct
 typedef struct
 {
   const char *name;
-  const char *edge;
+  const char *darkEdge;
+  const char *lightEdge;
   const char *body;
+  int edgeWidth;
   BOOL darkEdgeAtBottom;
   BOOL lightEdgeAtBottom;
 } VTElevation;
@@ -206,6 +208,21 @@ static const VTSystemColorSource VTSystemColorSources[] = {
           return opacity < 1.0 ? [shade colorWithAlphaComponent: opacity] : shade;
         }
     }
+  if (strncmp(name, "SystemAccentColor", 17) == 0)
+    {
+      static const char *shades[] = {
+        "Light3", "Light2", "Light1", "", "Dark1", "Dark2", "Dark3"
+      };
+
+      for (i = 0; i < VTCount(shades); i++)
+        {
+          if (strcmp(name + 17, shades[i]) == 0)
+            {
+              return hc ? [_appearance systemColor: VTSystemHighlight]
+                        : [_appearance accentShade: i];
+            }
+        }
+    }
   return nil;
 }
 
@@ -247,9 +264,12 @@ static const VTSystemColorSource VTSystemColorSources[] = {
           if (border != NULL)
             {
               border->edge = [self colorForToken:
-                                     [NSString stringWithUTF8String: e->edge]];
+                                     [NSString stringWithUTF8String:
+                                       [_appearance isDark] ? e->darkEdge
+                                                            : e->lightEdge]];
               border->body = [self colorForToken:
                                      [NSString stringWithUTF8String: e->body]];
+              border->edgeWidth = e->edgeWidth;
               border->edgeAtBottom = [_appearance isDark]
                 ? e->darkEdgeAtBottom : e->lightEdgeAtBottom;
             }

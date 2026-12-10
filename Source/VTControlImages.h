@@ -15,8 +15,11 @@
 
 @class VTDrawing;
 
-/* GNUstep's check boxes and radio buttons show named images (GSSwitch,
-   GSSwitchSelected, GSSwitchMixed, GSRadio, GSRadioSelected). Installing
+/* GNUstep's cells show named images: check boxes and radio buttons
+   (GSSwitch, GSSwitchSelected, GSSwitchMixed, GSRadio, GSRadioSelected),
+   pop-up buttons' and menus' arrows (common_Nibble, common_3DArrowDown and
+   the other directions), sliders' knobs (common_SliderHoriz,
+   common_SliderVert, whose size sets the knob's). Installing
    gives each of those images one representation that draws it through a
    VTDrawing each time it is shown, so that every cell holding it follows
    the appearance. Activating another theme loads them from their files

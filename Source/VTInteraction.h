@@ -13,6 +13,8 @@
 
 #import <AppKit/AppKit.h>
 
+#import "VTPalette.h"
+
 /* Windows shows a control's hover state under the pointer, and the
    keyboard focus visual only once the keys are in use (a click hides it
    again). VTInteraction follows the application's events for both, and
@@ -20,6 +22,7 @@
 @interface VTInteraction : NSObject
 {
   NSView *_hovered;
+  NSView *_pressed;
   BOOL _keyboardCues;
 }
 
@@ -30,6 +33,15 @@
 
 /* The control under the pointer that shows its hover state, or nil. */
 - (NSView *) hoveredView;
+
+/* The control the left button went down in, until it goes up or the
+   pointer moves on: a slider being dragged, whose cell is not highlighted
+   meanwhile. */
+- (NSView *) pressedView;
+
+/* The state WinUI would draw cell in: disabled, pressed (highlighted),
+   under the pointer, or at rest. */
+- (VTControlState) stateOfCell: (NSCell *)cell;
 
 /* Whether focus visuals show: the keys were used since the last click. */
 - (BOOL) showsKeyboardCues;

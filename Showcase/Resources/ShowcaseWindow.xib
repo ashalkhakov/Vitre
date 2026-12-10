@@ -7,7 +7,13 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="VTShowcaseController">
             <connections>
+                <outlet property="determinateBar" destination="sc-prg-241" id="sc-con-105"/>
+                <outlet property="disabledSlider" destination="sc-sld-232" id="sc-con-106"/>
+                <outlet property="indeterminateBar" destination="sc-prg-242" id="sc-con-103"/>
                 <outlet property="mixedCheckBox" destination="sc-btn-021" id="sc-con-102"/>
+                <outlet property="slider" destination="sc-sld-231" id="sc-con-107"/>
+                <outlet property="spinner" destination="sc-prg-243" id="sc-con-104"/>
+                <outlet property="verticalSlider" destination="sc-sld-233" id="sc-con-108"/>
                 <outlet property="window" destination="sc-win-001" id="sc-con-101"/>
             </connections>
         </customObject>
@@ -16,14 +22,14 @@
         <window title="Vitre Showcase" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="sc-win-001">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
-            <rect key="contentRect" x="200" y="200" width="600" height="280"/>
+            <rect key="contentRect" x="200" y="120" width="600" height="460"/>
             <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1055"/>
             <view key="contentView" id="sc-vew-001">
-                <rect key="frame" x="0.0" y="0.0" width="600" height="280"/>
+                <rect key="frame" x="0.0" y="0.0" width="600" height="460"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-001">
-                        <rect key="frame" x="20" y="228" width="110" height="32"/>
+                        <rect key="frame" x="20" y="408" width="110" height="32"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="Standard" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" id="sc-cel-002">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -31,7 +37,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-003">
-                        <rect key="frame" x="140" y="228" width="110" height="32"/>
+                        <rect key="frame" x="140" y="408" width="110" height="32"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="Default" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" id="sc-cel-004">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -40,7 +46,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-005">
-                        <rect key="frame" x="260" y="228" width="110" height="32"/>
+                        <rect key="frame" x="260" y="408" width="110" height="32"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="Disabled" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" enabled="NO" id="sc-cel-006">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -48,7 +54,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-007">
-                        <rect key="frame" x="380" y="228" width="110" height="32"/>
+                        <rect key="frame" x="380" y="408" width="110" height="32"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="pushOnPushOff" title="Toggled on" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" state="on" id="sc-cel-008">
                             <behavior key="behavior" pushIn="YES" changeBackground="YES" changeGray="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -56,7 +62,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-009">
-                        <rect key="frame" x="20" y="184" width="110" height="24"/>
+                        <rect key="frame" x="20" y="364" width="110" height="24"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="Square" bezelStyle="smallSquare" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" id="sc-cel-010">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -64,7 +70,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-011">
-                        <rect key="frame" x="140" y="184" width="110" height="24"/>
+                        <rect key="frame" x="140" y="364" width="110" height="24"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="Disabled default" bezelStyle="rounded" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" enabled="NO" id="sc-cel-012">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -73,7 +79,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-013">
-                        <rect key="frame" x="270" y="182" width="28" height="28"/>
+                        <rect key="frame" x="270" y="362" width="28" height="28"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="" bezelStyle="helpButton" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" id="sc-cel-014">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -81,7 +87,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-015">
-                        <rect key="frame" x="310" y="180" width="32" height="32"/>
+                        <rect key="frame" x="310" y="360" width="32" height="32"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="push" title="+" bezelStyle="circular" alignment="center" imageScaling="proportionallyDown" inset="2" borderStyle="border" id="sc-cel-016">
                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -89,7 +95,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-017">
-                        <rect key="frame" x="20" y="140" width="110" height="18"/>
+                        <rect key="frame" x="20" y="320" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="check" title="Off" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" id="sc-cel-018">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -97,7 +103,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-019">
-                        <rect key="frame" x="140" y="140" width="110" height="18"/>
+                        <rect key="frame" x="140" y="320" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="check" title="On" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" state="on" id="sc-cel-020">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -105,7 +111,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-021">
-                        <rect key="frame" x="260" y="140" width="110" height="18"/>
+                        <rect key="frame" x="260" y="320" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="check" title="Mixed" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" state="mixed" allowsMixedState="YES" id="sc-cel-022">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -113,7 +119,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-023">
-                        <rect key="frame" x="380" y="140" width="110" height="18"/>
+                        <rect key="frame" x="380" y="320" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="check" title="Disabled" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" enabled="NO" id="sc-cel-024">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -121,7 +127,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-025">
-                        <rect key="frame" x="480" y="140" width="110" height="18"/>
+                        <rect key="frame" x="480" y="320" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="check" title="Disabled on" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" state="on" enabled="NO" id="sc-cel-026">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -129,7 +135,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-027">
-                        <rect key="frame" x="20" y="106" width="110" height="18"/>
+                        <rect key="frame" x="20" y="286" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="radio" title="Selected" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" state="on" id="sc-cel-028">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -137,7 +143,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-029">
-                        <rect key="frame" x="140" y="106" width="110" height="18"/>
+                        <rect key="frame" x="140" y="286" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="radio" title="Not selected" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" id="sc-cel-030">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -145,7 +151,7 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-031">
-                        <rect key="frame" x="260" y="106" width="110" height="18"/>
+                        <rect key="frame" x="260" y="286" width="110" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="radio" title="Disabled" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" enabled="NO" id="sc-cel-032">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -153,15 +159,107 @@
                         </buttonCell>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-033">
-                        <rect key="frame" x="380" y="106" width="140" height="18"/>
+                        <rect key="frame" x="380" y="286" width="140" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <buttonCell key="cell" type="radio" title="Disabled selected" bezelStyle="rounded" alignment="left" imagePosition="left" imageScaling="proportionallyDown" inset="2" state="on" enabled="NO" id="sc-cel-034">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                             <font key="font" metaFont="system"/>
                         </buttonCell>
                     </button>
+                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-txt-201">
+                        <rect key="frame" x="20" y="146" width="150" height="24"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" title="Text" drawsBackground="YES" id="sc-txc-201">
+                            <font key="font" metaFont="system"/>
+                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
+                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-txt-202">
+                        <rect key="frame" x="180" y="146" width="150" height="24"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" title="" placeholderString="Placeholder" drawsBackground="YES" id="sc-txc-202">
+                            <font key="font" metaFont="system"/>
+                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
+                    <textField verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-txt-203">
+                        <rect key="frame" x="340" y="146" width="150" height="24"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" title="Disabled" enabled="NO" drawsBackground="YES" id="sc-txc-203">
+                            <font key="font" metaFont="system"/>
+                            <color key="textColor" name="textColor" catalog="System" colorSpace="catalog"/>
+                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                        </textFieldCell>
+                    </textField>
+                    <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-pop-211">
+                        <rect key="frame" x="20" y="104" width="150" height="26"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <popUpButtonCell key="cell" type="push" title="Pop-up" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="sc-pmi-2111" id="sc-poc-211">
+                            <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                            <menu key="menu" id="sc-pmn-211">
+                                <items>
+                                    <menuItem title="Pop-up" state="on" id="sc-pmi-2111"/>
+                                    <menuItem title="Second item" id="sc-pmi-2112"/>
+                                    <menuItem title="Third item" id="sc-pmi-2113"/>
+                                </items>
+                            </menu>
+                        </popUpButtonCell>
+                    </popUpButton>
+                    <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-pop-212">
+                        <rect key="frame" x="180" y="104" width="150" height="26"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <popUpButtonCell key="cell" type="push" title="Pop-up" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" selectedItem="sc-pmi-2121" enabled="NO" id="sc-poc-212">
+                            <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                            <menu key="menu" id="sc-pmn-212">
+                                <items>
+                                    <menuItem title="Pop-up" state="on" id="sc-pmi-2121"/>
+                                    <menuItem title="Second item" id="sc-pmi-2122"/>
+                                    <menuItem title="Third item" id="sc-pmi-2123"/>
+                                </items>
+                            </menu>
+                        </popUpButtonCell>
+                    </popUpButton>
+                    <stepper horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-stp-221">
+                        <rect key="frame" x="340" y="102" width="19" height="28"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <stepperCell key="cell" continuous="YES" alignment="left" maxValue="100" id="sc-stc-221"/>
+                    </stepper>
+                    <slider fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-sld-231">
+                        <rect key="frame" x="20" y="64" width="200" height="24"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <sliderCell key="cell" continuous="YES" state="on" alignment="left" maxValue="100" doubleValue="40" tickMarkPosition="above" sliderType="linear" id="sc-slc-231"/>
+                    </slider>
+                    <slider fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-sld-232">
+                        <rect key="frame" x="240" y="64" width="150" height="24"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <sliderCell key="cell" continuous="YES" state="on" alignment="left" maxValue="100" doubleValue="70" tickMarkPosition="above" sliderType="linear" enabled="NO" id="sc-slc-232"/>
+                    </slider>
+                    <slider fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-sld-233">
+                        <rect key="frame" x="540" y="20" width="24" height="120"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <sliderCell key="cell" continuous="YES" state="on" alignment="left" maxValue="100" doubleValue="30" tickMarkPosition="above" sliderType="linear" id="sc-slc-233"/>
+                    </slider>
+                    <progressIndicator fixedFrame="YES" maxValue="100" doubleValue="40" indeterminate="NO" style="bar" translatesAutoresizingMaskIntoConstraints="NO" id="sc-prg-241">
+                        <rect key="frame" x="20" y="26" width="200" height="20"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    </progressIndicator>
+                    <progressIndicator fixedFrame="YES" maxValue="100" doubleValue="0" indeterminate="YES" style="bar" translatesAutoresizingMaskIntoConstraints="NO" id="sc-prg-242">
+                        <rect key="frame" x="240" y="26" width="150" height="20"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    </progressIndicator>
+                    <progressIndicator fixedFrame="YES" maxValue="100" doubleValue="0" indeterminate="YES" style="spinning" translatesAutoresizingMaskIntoConstraints="NO" id="sc-prg-243">
+                        <rect key="frame" x="420" y="20" width="32" height="32"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                    </progressIndicator>
                 </subviews>
             </view>
+            <connections>
+                <outlet property="initialFirstResponder" destination="sc-txt-201" id="sc-con-109"/>
+            </connections>
         </window>
     </objects>
 </document>

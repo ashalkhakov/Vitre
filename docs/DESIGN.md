@@ -27,20 +27,22 @@ out again.
   names it, that `VTPalette` answers for its appearance. Drawing code never
   holds a colour value of its own; a colour WinUI does not have is a token
   missing from the palette.
-- **Which colour a part has in a state** (rest, PointerOver, Pressed,
-  Disabled) is WinUI's own choice, kept in `VTPalette`'s part table: drawing
+- **Which colour a part has in a state** (rest, PointerOver, Pressed or,
+  for a text box, Focused, Disabled) is WinUI's own choice, kept in `VTPalette`'s part table: drawing
   asks for "ButtonBackground in Pressed", never for a token it picked.
 - **How a control's part looks** (its shape, its border, its glyph) is
   `VTDrawing`'s; it is told the rectangle and the state and decides nothing
   about the cell it draws for.
-- **Which state a GNUstep cell is in** (pressed, hovered, the default button)
-  is `Vitre`'s, in the category of the controls it draws (`Vitre+Buttons`):
-  it reads the cell and asks `VTInteraction` what the pointer and keys do.
+- **Which state a GNUstep cell is in** at rest, under the pointer, pressed
+  or disabled is `VTInteraction`'s (`-stateOfCell:`); what more a kind of
+  control shows (the default button, a focused text box, a dragged slider)
+  is `Vitre`'s, in the category of the controls it draws (`Vitre+Buttons`,
+  `Vitre+Controls`).
 - **What GNUstep is told** (its system colours, its fonts, its defaults) is
   `Vitre`'s, through GSTheme's own methods: `-colors`, `-infoDictionary`'s
   `GSThemeDomain`, its drawing methods, and `_override<Class>Method_<sel>`
-  where GNUstep asks no theme (a button's title colour, the application's
-  events). An override keeps the method it replaced (`+vtRemember…`), since
+  where GNUstep asks no theme (a button's title colour, a text box's
+  fill, the application's events). An override keeps the method it replaced (`+vtRemember…`), since
   GSTheme gives it back only for the class itself, not for subclasses.
 - **What Windows draws itself** (title bars, the menu bar, pop-up menus)
   is put in Vitre's look by `VTWindowChrome`, and an NSMenu becomes a Win32
@@ -59,11 +61,13 @@ out again.
 ### Vitre (`GSTheme`)
 - **Knows:** the palette and the drawing of the appearance it was made or
   last refreshed with.
-- **Decides:** which state a cell is drawn in and whether it shows accent;
-  GNUstep's name for the system's font.
+- **Decides:** what a kind of control shows beyond its cell's state: a
+  button's accent, a text box's focus, a slider being dragged; GNUstep's
+  name for the system's font.
 - **Does:** gives GNUstep its system colours (`-colors`) and its defaults,
-  the system's message font among them (`-infoDictionary`); draws buttons
-  and the focus frame; installs its images when it activates; takes a new
+  the system's message font among them (`-infoDictionary`); draws buttons,
+  text boxes, borders, steppers, sliders, progress indicators and the focus
+  frame; installs its images when it activates; takes a new
   appearance (`-setAppearance:`), reading Windows' again when the
   application comes to the front. On Windows it puts the main menu in each
   window's menu bar, shows context menus and pop-up buttons' menus as
@@ -73,19 +77,25 @@ out again.
 
 ### VTDrawing
 - **Knows:** its palette.
-- **Does:** draws a button's body, a check box, a radio button and the
-  focus visual in a rectangle and a state; answers a button title's colour.
+- **Does:** draws a button's body, a check box, a radio button, a text box,
+  a border, a chevron, a stepper, a slider's track and thumb, a progress bar
+  or ring, and the focus visual, in a rectangle and a state; answers a
+  button title's colour.
 - **Collaborates with:** `VTPalette`.
 
 ### VTInteraction
-- **Knows:** the control under the pointer that shows a hover state;
-  whether the keys have been used since the last click.
+- **Knows:** the control under the pointer that shows a hover state; the
+  one the left button went down in; whether the keys have been used since
+  the last click.
+- **Decides:** the state a cell is drawn in: disabled, pressed, under the
+  pointer, at rest.
 - **Does:** follows the application's events; has what they change drawn
   again; asks windows for the pointer's moves.
 
 ### VTControlImages
-- **Does:** makes GNUstep's named check box and radio button images draw
-  through a `VTDrawing`, so every cell showing them follows the appearance.
+- **Does:** makes GNUstep's named images (check boxes, radio buttons, the
+  arrows of pop-up buttons and menus, sliders' knobs) draw through a
+  `VTDrawing`, so every cell showing them follows the appearance.
 - **Collaborates with:** `VTDrawing`.
 
 ### VTNativeMenu (Windows)
@@ -116,7 +126,8 @@ out again.
 
 ### VTPalette
 - **Knows:** every WinUI colour token's light and dark value and the system
-  colour high contrast takes for it, the elevation borders, and each
+  colour high contrast takes for it, the accent's shades, the elevation
+  borders (their edge in each theme and its width), and each
   control part's token in each state (`VTTokens.inc`, made by
   `Scripts/fluent-tokens.py` from WinUI's own resources).
 - **Decides:** a token's colour in its appearance, translucent or laid over

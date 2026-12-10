@@ -51,20 +51,7 @@ VTButtonState(NSButtonCell *cell, BOOL *accent)
 
       *accent = toggledOn || VTIsDefaultButton(cell);
     }
-  if (![cell isEnabled])
-    {
-      return VTStateDisabled;
-    }
-  if ([cell isHighlighted])
-    {
-      return VTStatePressed;
-    }
-  if ([cell controlView] != nil
-      && [cell controlView] == [[VTInteraction sharedInteraction] hoveredView])
-    {
-      return VTStateHover;
-    }
-  return VTStateRest;
+  return [[VTInteraction sharedInteraction] stateOfCell: cell];
 }
 
 /* The part of a button's frame its body takes: rounded push buttons leave
@@ -207,9 +194,15 @@ VTButtonBody(NSRect frame, int style)
     }
 }
 
-/* Windows draws the focus visual only once the keys are in use. */
+/* Windows draws the focus visual only once the keys are in use, and a
+   text box shows its focus by its accent line alone. */
 - (void) drawFocusFrame: (NSRect)frame view: (NSView *)view
 {
+  if ([view isKindOfClass: [NSTextField class]]
+      && [(NSTextField *)view isBezeled])
+    {
+      return;
+    }
   if ([[VTInteraction sharedInteraction] showsKeyboardCues])
     {
       [[self drawing] drawFocusRingInRect: frame

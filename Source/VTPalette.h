@@ -27,12 +27,18 @@ typedef enum
   VTStateDisabled
 } VTControlState;
 
-/* An elevation border (ControlElevationBorder and the like): a one-pixel
-   edge in one colour, the rest of the outline in another. */
+/* A text control is never pressed: WinUI gives it a Focused state in that
+   place. */
+#define VTStateFocused VTStatePressed
+
+/* An elevation border (ControlElevationBorder and the like): an edge at
+   the top or bottom in one colour, edgeWidth pixels deep, the rest of the
+   outline in another. */
 typedef struct
 {
   NSColor *edge;
   NSColor *body;
+  CGFloat edgeWidth;
   BOOL edgeAtBottom;
 } VTElevationBorder;
 
@@ -40,7 +46,9 @@ typedef struct
    microsoft-ui-xaml) for one appearance: the light or dark value, the
    accent's shade, or in high contrast the system colour WinUI maps it to.
    Tokens are named as WinUI names them, without "Brush":
-   "TextFillColorPrimary", "ControlFillColorDefault", "AccentFillColorDefault". */
+   "TextFillColorPrimary", "ControlFillColorDefault", "AccentFillColorDefault";
+   the accent's shades are "SystemAccentColor", "SystemAccentColorLight1"
+   and the rest. */
 @interface VTPalette : NSObject
 {
   VTAppearance *_appearance;

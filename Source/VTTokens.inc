@@ -102,9 +102,11 @@ static const VTAccentToken VTAccentTokens[] = {
 };
 
 static const VTElevation VTElevations[] = {
-  {"AccentControlElevationBorder", "ControlStrokeColorOnAccentSecondary", "ControlStrokeColorOnAccentDefault", YES, YES},
-  {"CircleElevationBorder", "ControlStrokeColorSecondary", "ControlStrokeColorDefault", YES, YES},
-  {"ControlElevationBorder", "ControlStrokeColorSecondary", "ControlStrokeColorDefault", NO, YES},
+  {"AccentControlElevationBorder", "ControlStrokeColorOnAccentSecondary", "ControlStrokeColorOnAccentSecondary", "ControlStrokeColorOnAccentDefault", 1, YES, YES},
+  {"CircleElevationBorder", "ControlStrokeColorSecondary", "ControlStrokeColorSecondary", "ControlStrokeColorDefault", 1, YES, YES},
+  {"ControlElevationBorder", "ControlStrokeColorSecondary", "ControlStrokeColorSecondary", "ControlStrokeColorDefault", 1, NO, YES},
+  {"TextControlElevationBorder", "ControlStrongStrokeColorDefault", "ControlStrongStrokeColorDefault", "ControlStrokeColorDefault", 1, YES, YES},
+  {"TextControlElevationBorderFocused", "SystemAccentColorLight2", "SystemAccentColorDark1", "ControlStrokeColorDefault", 2, YES, YES},
 };
 
 static const VTPart VTParts[] = {
@@ -145,4 +147,22 @@ static const VTPart VTParts[] = {
   {"RadioButtonOuterEllipseCheckedStroke", {"AccentFillColorDefault", "AccentFillColorSecondary", "AccentFillColorTertiary", "AccentFillColorDisabled"}},
   {"RadioButtonOuterEllipseFill", {"ControlAltFillColorSecondary", "ControlAltFillColorTertiary", "ControlAltFillColorQuarternary", "ControlAltFillColorDisabled"}},
   {"RadioButtonOuterEllipseStroke", {"ControlStrongStrokeColorDefault", "ControlStrongStrokeColorDefault", "ControlStrongStrokeColorDisabled", "ControlStrongStrokeColorDisabled"}},
+  {"TextControlBackground", {"ControlFillColorDefault", "ControlFillColorSecondary", "ControlFillColorInputActive", "ControlFillColorDisabled"}},
+  {"TextControlBorderBrush", {"TextControlElevationBorder", "TextControlElevationBorder", "TextControlElevationBorderFocused", "ControlStrokeColorDefault"}},
+  {"TextControlForeground", {"TextFillColorPrimary", "TextFillColorPrimary", "TextFillColorPrimary", "TemporaryTextFillColorDisabled"}},
+  {"TextControlPlaceholderForeground", {"TextFillColorSecondary", "TextFillColorSecondary", "TextFillColorSecondary", "TextFillColorDisabled"}},
+  {"ComboBoxBackground", {"ControlFillColorDefault", "ControlFillColorSecondary", "ControlFillColorTertiary", "ControlFillColorDisabled"}},
+  {"ComboBoxBorderBrush", {"ControlElevationBorder", "ControlElevationBorder", "ControlStrokeColorDefault", "ControlStrokeColorDefault"}},
+  {"ComboBoxForeground", {"TextFillColorPrimary", "TextFillColorPrimary", "TextFillColorSecondary", "TextFillColorDisabled"}},
+  {"ComboBoxItemBackground", {"SubtleFillColorTransparent", "SubtleFillColorSecondary", "SubtleFillColorTertiary", "SubtleFillColorDisabled"}},
+  {"ComboBoxItemBackgroundSelected", {"SubtleFillColorSecondary", "SubtleFillColorTertiary", "SubtleFillColorSecondary", "SubtleFillColorSecondary"}},
+  {"ComboBoxItemBorderBrush", {"SubtleFillColorTransparent", "SubtleFillColorSecondary", "SubtleFillColorTertiary", "SubtleFillColorDisabled"}},
+  {"ComboBoxItemBorderBrushSelected", {"SubtleFillColorSecondary", "SubtleFillColorTertiary", "SubtleFillColorSecondary", "SubtleFillColorSecondary"}},
+  {"ComboBoxItemForeground", {"TextFillColorPrimary", "TextFillColorPrimary", "TextFillColorSecondary", "TextFillColorDisabled"}},
+  {"ComboBoxItemForegroundSelected", {"TextFillColorPrimary", "TextFillColorPrimary", "TextFillColorSecondary", "TextFillColorDisabled"}},
+  {"ComboBoxPlaceHolderForeground", {"TextFillColorSecondary", "TextFillColorSecondary", "TextFillColorTertiary", "TextFillColorDisabled"}},
+  {"SliderContainerBackground", {"ControlFillColorTransparent", "ControlFillColorTransparent", "ControlFillColorTransparent", "ControlFillColorTransparent"}},
+  {"SliderThumbBackground", {"AccentFillColorDefault", "AccentFillColorSecondary", "AccentFillColorTertiary", "AccentFillColorDisabled"}},
+  {"SliderTrackFill", {"ControlStrongFillColorDefault", "ControlStrongFillColorDefault", "ControlStrongFillColorDefault", "ControlStrongFillColorDisabled"}},
+  {"SliderTrackValueFill", {"AccentFillColorDefault", "AccentFillColorSecondary", "AccentFillColorTertiary", "AccentFillColorDisabled"}},
 };

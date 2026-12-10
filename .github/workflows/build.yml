@@ -14,7 +14,8 @@ name: Build
 #                 built from source), the Showcase run with the theme and
 #                 its windows written;
 #   MSVC          gnustep/tools-windows-msvc with its GUI, built here (it
-#                 publishes none) and cached: built, tested, the Showcase run;
+#                 publishes none) with the patches in .github/msvc-patches,
+#                 and cached: built, tested, the Showcase run;
 #   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC and
 #                 its runtime): built, the Showcase run (XCTest needs
 #                 blocks, which GCC lacks).
@@ -191,7 +192,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: C:\GNUstep\x64\Release
-          key: gnustep-msvc-gui-${{ env.MSVC_TOOLCHAIN_COMMIT }}
+          key: gnustep-msvc-gui-${{ env.MSVC_TOOLCHAIN_COMMIT }}-${{ hashFiles('source/.github/msvc-patches/*') }}
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -209,7 +210,7 @@ jobs:
           cd /d "%RUNNER_TEMP%\msvc"
           set "BASH=msys2 -c"
           set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
-          build.bat --type Release --with-gui
+          build.bat --type Release --with-gui --patches "%GITHUB_WORKSPACE%\source\.github\msvc-patches"
 
       - name: Version
         shell: msys2 {0}

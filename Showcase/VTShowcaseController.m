@@ -320,6 +320,12 @@ VTChildren(id item)
 }
 #endif
 
+/* The radio buttons' shared action: sending one makes them a group. */
+
+- (void) chooseOption: (id)sender
+{
+}
+
 /* The File menu's panels: what was chosen is shown in an alert. */
 
 - (void) openDocument: (id)sender

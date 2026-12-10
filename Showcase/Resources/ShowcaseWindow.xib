@@ -141,6 +141,9 @@
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                             <font key="font" metaFont="system"/>
                         </buttonCell>
+                        <connections>
+                            <action selector="chooseOption:" target="-2" id="sc-con-028"/>
+                        </connections>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-029">
                         <rect key="frame" x="140" y="286" width="110" height="18"/>
@@ -149,6 +152,9 @@
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                             <font key="font" metaFont="system"/>
                         </buttonCell>
+                        <connections>
+                            <action selector="chooseOption:" target="-2" id="sc-con-030"/>
+                        </connections>
                     </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sc-btn-031">
                         <rect key="frame" x="260" y="286" width="110" height="18"/>

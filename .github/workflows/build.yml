@@ -13,10 +13,6 @@ name: Build
 #                 clang and libobjc2): built, tested (GNUstep's XCTest
 #                 built from source), the Showcase run with the theme and
 #                 its windows written;
-#   MSVC          gnustep/tools-windows-msvc with its GUI, built here (it
-#                 publishes none) with the patches in .github/msvc-patches
-#                 (GNUstep's XCTest with .github/xctest-patches),
-#                 and cached: built, tested, the Showcase run;
 #   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC and
 #                 its runtime): built, the Showcase run (XCTest needs
 #                 blocks, which GCC lacks).
@@ -24,8 +20,10 @@ name: Build
 # Every Windows build of the theme is uploaded as Vitre.theme in a zip, with
 # the Showcase's pictures; for a v* tag (or a run started by hand with one)
 # the zips are attached to the tag's release (a pre-release when the tag has
-# a '-'): vitre-<version>-msys2-<clang64|ucrt64>-x86_64.zip and
-# vitre-<version>-msvc-x64.zip, each for the GNUstep it was built with.
+# a '-'): vitre-<version>-msys2-<clang64|ucrt64>-x86_64.zip, each for the
+# GNUstep it was built with. gnustep/tools-windows-msvc is not among them:
+# its gnustep-back draws nothing on screen (headless only), so no
+# application there has windows to theme.
 on:
   push:
     branches-ignore: ['copilot/**']
@@ -51,8 +49,6 @@ env:
   TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
   # GNUstep's XCTest, built from source where the GNUstep has none.
   XCTEST_COMMIT: 5c84fc34da8275739dd2e26f9deb7bb0845ca2e1
-  # The MSVC toolchain's scripts; the GNUstep they build is cached by it.
-  MSVC_TOOLCHAIN_COMMIT: 84c3959b48ba03d475a5c639306bedda8d56d28e
 
 jobs:
   linux:
@@ -157,105 +153,6 @@ jobs:
           tag_name: ${{ env.TAG }}
           prerelease: ${{ contains(env.TAG, '-') }}
           files: out/*.zip
-
-  msvc:
-    name: The MSVC toolchain's GNUstep (x64)
-    runs-on: windows-2025
-    timeout-minutes: 180
-    env:
-      GNUSTEP_ROOT: C:\GNUstep\x64\Release
-    steps:
-      - name: Line endings
-        shell: pwsh
-        run: git config --global core.autocrlf false
-
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG || github.ref }}
-          fetch-depth: 0
-          path: source
-
-      - uses: actions/checkout@v4
-        with:
-          repository: ashalkhakov/gnustep-release-actions
-          ref: v1
-          path: .release-actions
-
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: MSYS
-          # Windows' own Clang, Ninja and the like, from PATH.
-          path-type: inherit
-          install: make autoconf automake libtool pkg-config git zip python
-
-      - name: The toolchain, from the cache
-        id: cache
-        uses: actions/cache/restore@v4
-        with:
-          path: C:\GNUstep\x64\Release
-          key: gnustep-msvc-gui-${{ env.MSVC_TOOLCHAIN_COMMIT }}-${{ hashFiles('source/.github/msvc-patches/*') }}
-
-      - uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
-
-      - name: The toolchain, built with its GUI
-        if: steps.cache.outputs.cache-hit != 'true'
-        shell: cmd
-        run: |
-          rmdir /S /Q C:\Strawberry
-          winget install --accept-source-agreements --accept-package-agreements --source winget Ninja-build.Ninja
-          winget install --accept-source-agreements --accept-package-agreements --source winget NASM
-          git clone -q https://github.com/gnustep/tools-windows-msvc "%RUNNER_TEMP%\msvc"
-          git -C "%RUNNER_TEMP%\msvc" checkout -q %MSVC_TOOLCHAIN_COMMIT%
-          del "%RUNNER_TEMP%\msvc\patches\gnustep-back-remove-tools.patch"
-          cd /d "%RUNNER_TEMP%\msvc"
-          set "BASH=msys2 -c"
-          set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"
-          build.bat --type Release --with-gui --patches "%GITHUB_WORKSPACE%\source\.github\msvc-patches"
-
-      - name: The toolchain, into the cache
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: C:\GNUstep\x64\Release
-          key: ${{ steps.cache.outputs.cache-primary-key }}
-
-      - name: Version
-        shell: msys2 {0}
-        working-directory: source
-        run: ../.release-actions/scripts/version.sh
-
-      - name: Stamp the version
-        shell: msys2 {0}
-        working-directory: source
-        run: ../.release-actions/scripts/stamp-version.sh
-
-      - name: make, make check, and the Showcase with the theme
-        shell: cmd
-        working-directory: source
-        run: |
-          set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%GNUSTEP_ROOT%\bin;%PATH%"
-          msys2 -c "XCTEST_COMMIT=%XCTEST_COMMIT% ./Scripts/msvc-check.sh"
-
-      - name: The theme's zip
-        shell: msys2 {0}
-        working-directory: source
-        run: zip -qr "out/vitre-$APP_VERSION-msvc-x64.zip" Vitre.theme
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vitre-msvc-x64
-          path: source/out/*
-          if-no-files-found: error
-
-      - name: Attach to the release
-        if: env.TAG != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.TAG }}
-          prerelease: ${{ contains(env.TAG, '-') }}
-          files: source/out/*.zip
 
   debian:
     name: Debian's GNUstep (GCC)

@@ -7,10 +7,10 @@ bars, menus, and Open, Save As, Print and Page Setup dialogs.
 
 It is a plain GNUstep theme bundle, written with manual reference counting
 and without blocks, so it builds and runs with any GNUstep on Windows with
-gnustep-gui 0.31 or later: MSYS2's packages as well as
-gnustep/tools-windows-msvc. Off Windows it builds too (with GCC and its
-runtime as well), without the system's settings, which is how its tests run
-in CI.
+gnustep-gui 0.31 or later, such as MSYS2's packages. (gnustep/tools-windows-msvc
+is not one: it builds gnustep-back headless only, so nothing it runs is drawn
+on screen.) Off Windows it builds too (with GCC and its runtime as well),
+without the system's settings, which is how its tests run in CI.
 
 ## Building
 
@@ -30,7 +30,6 @@ loads only into the GNUstep it was built with:
 |---|---|
 | MSYS2's packages, CLANG64 | `vitre-<version>-msys2-clang64-x86_64.zip` |
 | MSYS2's packages, UCRT64 | `vitre-<version>-msys2-ucrt64-x86_64.zip` |
-| gnustep/tools-windows-msvc, built with its GUI | `vitre-<version>-msvc-x64.zip` |
 
 Unzip it into a `Themes` folder GNUstep searches: your own,
 `%USERPROFILE%\GNUstep\Library\Themes`, or the system's

@@ -19,11 +19,7 @@ make -C "$xctest" -j"$(nproc)"
 make -C "$xctest" install
 
 make -j"$(nproc)"
-if ! make check; then
-  cdb="/c/Program Files (x86)/Windows Kits/10/Debuggers/x64/cdb.exe"
-  (cd Tests && "$cdb" -G -c 'sxe -c "kn 40; g" eh; sxe -c "kn 40; g" av; sxe -c "kn 40; q" -h 0xc0000409; g; kn 40; q' "$(command -v xctest)" VitreTests.bundle) || true
-  exit 1
-fi
+make check
 make -C Showcase -j"$(nproc)"
 mkdir -p out
 timeout 300 ./Showcase/Showcase.app/Showcase.exe \

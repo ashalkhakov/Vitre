@@ -1,56 +1,35 @@
 diff --git a/XCTest/GSXCTestRunner.m b/XCTest/GSXCTestRunner.m
-index de3c30a..26d218e 100644
+index de3c30a..c67cacc 100644
 --- a/XCTest/GSXCTestRunner.m
 +++ b/XCTest/GSXCTestRunner.m
-@@ -72,6 +72,7 @@ - (BOOL)runTestsNamed:(NSArray *)testNames
-     [runLock lock];
-     NSUInteger successes = 0, failures = 0, suiteFailures = 0;
-     NSMutableSet *matched = [NSMutableSet set];
-+    @try {
-     @try {
-         NSLog(@"XCTest: Running Unit Tests");
-         for (NSString *className in TestClassNames()) {
-@@ -92,6 +93,7 @@ - (BOOL)runTestsNamed:(NSArray *)testNames
-                 }
-                 if (![selected count]) continue;
-                 NSLog(@"XCTest:   Running %@", className);
-+                @try {
-                 @try {
-                     [cls setUp];
-                     for (NSInvocation *invocation in selected) {
-@@ -107,6 +109,7 @@ - (BOOL)runTestsNamed:(NSArray *)testNames
+@@ -107,7 +107,7 @@ - (BOOL)runTestsNamed:(NSArray *)testNames
                      suiteFailures++;
                      NSLog(@"XCTest:   %@ FAILED, threw %@", className, exception);
                  }
-+                }
-                 @finally {
+-                @finally {
++                {
                      @try { [cls tearDown]; }
                      @catch (id exception) {
-@@ -127,6 +130,7 @@ - (BOOL)runTestsNamed:(NSArray *)testNames
+                         suiteFailures++;
+@@ -127,7 +127,7 @@ - (BOOL)runTestsNamed:(NSArray *)testNames
          suiteFailures++;
          NSLog(@"XCTest: Test discovery or execution FAILED: %@", exception);
      }
-+    }
-     @finally { [runLock unlock]; }
+-    @finally { [runLock unlock]; }
++    [runLock unlock];
      NSLog(@"XCTest: %lu tests executed, %lu failed, %lu suite errors",
          (unsigned long)(successes + failures), (unsigned long)failures, (unsigned long)suiteFailures);
+     if (successes + failures == 0) NSLog(@"XCTest: No tests executed.");
 diff --git a/XCTest/XCTestCase.m b/XCTest/XCTestCase.m
-index ea2f06d..1ce4da5 100644
+index ea2f06d..2e94957 100644
 --- a/XCTest/XCTestCase.m
 +++ b/XCTest/XCTestCase.m
-@@ -164,6 +164,7 @@ - (void)invokeTest
- {
-     @synchronized (self) { _failureCount = 0; }
-     [_expectations removeAllObjects];
-+    @try {
-     @try {
-         [self setUp];
-         NSMethodSignature *signature = [_invocation methodSignature];
-@@ -176,6 +177,7 @@ - (void)invokeTest
+@@ -176,7 +176,7 @@ - (void)invokeTest
      }
      @catch (_XCTestCaseInterruptionException *interruption) {}
      @catch (id exception) { [self recordException:exception phase:@"Test or setUp"]; }
-+    }
-     @finally {
+-    @finally {
++    {
          [_invocation setTarget:nil];
          @try { [self tearDown]; }
+         @catch (_XCTestCaseInterruptionException *interruption) {}

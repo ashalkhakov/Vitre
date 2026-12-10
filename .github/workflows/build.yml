@@ -104,7 +104,7 @@ jobs:
           update: true
           install: make git zip python
           pacboy: >-
-            clang:p
+            clang:p lld:p
             gnustep-make:p gnustep-base:p gnustep-gui:p gnustep-back:p
 
       - name: Version

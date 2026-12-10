@@ -9,6 +9,7 @@
 */
 
 #import "VTWindowChrome.h"
+#import "Vitre.h"
 
 #ifdef _WIN32
 
@@ -219,6 +220,21 @@ VTWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             return result;
           default:
             break;
+        }
+    }
+  if (message == WM_SIZE && GetMenu(hwnd) != NULL)
+    {
+      NSWindow *window = GSWindowWithNumber((int)(intptr_t)hwnd);
+      GSTheme *theme = [GSTheme theme];
+
+      if (window != nil && [theme isKindOfClass: [Vitre class]])
+        {
+          [NSObject cancelPreviousPerformRequestsWithTarget: theme
+                                                   selector: @selector(vtFitMenuBarOfWindow:)
+                                                     object: window];
+          [theme performSelector: @selector(vtFitMenuBarOfWindow:)
+                      withObject: window
+                      afterDelay: 0];
         }
     }
   if (message == WM_NCDESTROY)

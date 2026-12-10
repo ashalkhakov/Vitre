@@ -84,7 +84,8 @@ out again.
   segmented controls and the focus frame; installs its images when it activates; takes a new
   appearance (`-setAppearance:`), reading Windows' again when the
   application comes to the front. On Windows it puts the main menu in each
-  window's menu bar, shows context menus and pop-up buttons' menus as
+  window's menu bar, keeping the window's content its size as the bar wraps
+  onto more rows or fewer, shows context menus and pop-up buttons' menus as
   Windows' own, and sends the action of what was chosen; hands GNUstep
   the open, save, print and page setup panels that show Windows' dialogs.
 - **Collaborates with:** `VTAppearance`, `VTPalette`, `VTDrawing`,
@@ -131,8 +132,10 @@ out again.
 - **Does:** sets a window's title bar dark or light (DWM), the
   application's pop-up menus (uxtheme's preferred mode), and draws a
   window's menu bar on the window's background (WM_UAHDRAWMENU,
-  WM_UAHDRAWMENUITEM); leaves all of it to Windows in high contrast.
-- **Collaborates with:** `VTPalette`.
+  WM_UAHDRAWMENUITEM); leaves all of it to Windows in high contrast. Tells
+  the theme when a window with a menu bar changes size (WM_SIZE), since
+  the bar may have wrapped.
+- **Collaborates with:** `VTPalette`, `Vitre`.
 
 ### VTAppearance
 - **Knows:** light or dark, the accent's seven shades, whether high contrast

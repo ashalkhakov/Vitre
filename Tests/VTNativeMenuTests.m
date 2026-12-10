@@ -100,39 +100,68 @@
   DestroyMenu(bar);
 }
 
-- (void) testAWindowKeepsItsContentSizeUnderTheMainMenuBar
+/* The theme as built, beside the tests (make check builds it first). */
+- (Vitre *) builtTheme
 {
   NSString *path = [[[NSFileManager defaultManager] currentDirectoryPath]
                      stringByAppendingPathComponent: @"../Vitre.theme"];
-  Vitre *theme = [[[Vitre alloc] initWithBundle:
+
+  return [[[Vitre alloc] initWithBundle:
     [NSBundle bundleWithPath: [path stringByStandardizingPath]]] autorelease];
+}
+
+/* A main menu with the menus named. */
+- (NSMenu *) mainMenuWith: (NSArray *)titles
+{
+  NSMenu *main = [[[NSMenu alloc] initWithTitle: @"Main"] autorelease];
+  NSEnumerator *e = [titles objectEnumerator];
+  NSString *title;
+
+  while ((title = [e nextObject]) != nil)
+    {
+      [[main addItemWithTitle: title action: NULL keyEquivalent: @""]
+        setSubmenu: [[[NSMenu alloc] initWithTitle: title] autorelease]];
+    }
+  return main;
+}
+
+/* Shows a window with theme current and main as the application's main
+   menu, sizes its content, lets the run loop finish what that started,
+   and answers the window's content height and how much taller than its
+   content the window is beyond its title bar and borders. */
+- (NSSize) contentAndMenuHeightsOfWindowWithTheme: (Vitre *)theme
+                                         mainMenu: (NSMenu *)main
+                                            width: (CGFloat)width
+                                      contentSize: (NSSize)size
+                                       menuHeight: (CGFloat *)menuHeight
+{
   GSTheme *previous = [[GSTheme theme] retain];
   NSMenu *previousMenu = [[NSApp mainMenu] retain];
-  NSMenu *main = [[[NSMenu alloc] initWithTitle: @"Main"] autorelease];
   NSUInteger style = NSTitledWindowMask | NSClosableWindowMask;
   NSWindow *window;
+  NSSize heights;
 
-  [[main addItemWithTitle: @"File" action: NULL keyEquivalent: @""]
-    setSubmenu: [[[NSMenu alloc] initWithTitle: @"File"] autorelease]];
   [GSTheme setTheme: theme];
   window = [[NSWindow alloc]
-             initWithContentRect: NSMakeRect(100, 100, 300, 200)
+             initWithContentRect: NSMakeRect(100, 100, width, 200)
                        styleMask: style
                          backing: NSBackingStoreBuffered
                            defer: NO];
   [window setReleasedWhenClosed: NO];
   [window orderFront: nil];
   [NSApp setMainMenu: main];
-  [window setContentSize: NSMakeSize(300, 180)];
+  [window setContentSize: size];
+  [[NSRunLoop currentRunLoop] runUntilDate:
+    [NSDate dateWithTimeIntervalSinceNow: 0.3]];
 
   XCTAssertTrue(GetMenu(VTWindowHandle(window)) != NULL);
   XCTAssertEqual([window menu], main);
-  XCTAssertEqualWithAccuracy([[window contentView] frame].size.height,
-                             180, 0.5);
-  XCTAssertEqualWithAccuracy([window frame].size.height,
-    [NSWindow frameRectForContentRect: NSMakeRect(0, 0, 300, 180)
-                            styleMask: style].size.height
-    + [theme menuHeightForWindow: window], 0.5);
+  *menuHeight = [theme menuHeightForWindow: window];
+  heights.width = [[window contentView] frame].size.height;
+  heights.height = [window frame].size.height
+    - [NSWindow frameRectForContentRect:
+                  NSMakeRect(0, 0, size.width, size.height)
+                              styleMask: style].size.height;
 
   [window close];
   [window release];
@@ -140,6 +169,35 @@
   [previousMenu release];
   [GSTheme setTheme: previous];
   [previous release];
+  return heights;
+}
+
+- (void) testAWindowKeepsItsContentSizeUnderTheMainMenuBar
+{
+  CGFloat bar;
+  NSSize heights = [self contentAndMenuHeightsOfWindowWithTheme: [self builtTheme]
+    mainMenu: [self mainMenuWith: [NSArray arrayWithObject: @"File"]]
+       width: 300
+ contentSize: NSMakeSize(300, 180)
+  menuHeight: &bar];
+
+  XCTAssertEqualWithAccuracy(heights.width, 180, 0.5);
+  XCTAssertEqualWithAccuracy(heights.height, bar, 0.5);
+}
+
+- (void) testAWindowGrowsWhenItsMenuBarWrapsOntoMoreRows
+{
+  CGFloat bar;
+  NSSize heights = [self contentAndMenuHeightsOfWindowWithTheme: [self builtTheme]
+    mainMenu: [self mainMenuWith: [NSArray arrayWithObjects: @"Calculator",
+                @"File", @"Edit", @"View", @"Convert", @"Window", @"Help", nil]]
+       width: 600
+ contentSize: NSMakeSize(150, 180)
+  menuHeight: &bar];
+
+  XCTAssertGreaterThan(bar, GetSystemMetrics(SM_CYMENU) + 1);
+  XCTAssertEqualWithAccuracy(heights.width, 180, 0.5);
+  XCTAssertEqualWithAccuracy(heights.height, bar, 0.5);
 }
 
 #endif

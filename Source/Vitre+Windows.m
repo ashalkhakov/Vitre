@@ -43,6 +43,9 @@
 - (NSMenuView *) removeMenuView;
 @end
 
+/* The menu bar height a window was given room for. */
+static const wchar_t *VTMenuHeightProperty = L"VitreMenuHeight";
+
 /* A point on GNUstep's screen (origin at the bottom) on Windows' (origin
    at the top). */
 static POINT
@@ -127,10 +130,36 @@ VTPerform(NSMenuItem *item)
   [view removeMenuView];
   if (![view hasMenu])
     {
+      CGFloat height = [self menuHeightForWindow: window];
+
       [view setHasMenu: YES];
-      [view changeWindowHeight: [self menuHeightForWindow: window]];
+      SetPropW(hwnd, VTMenuHeightProperty, (HANDLE)(intptr_t)height);
+      [view changeWindowHeight: height];
     }
   [VTWindowChrome applyToWindow: window];
+}
+
+/* Windows wraps a menu bar onto more rows when its window narrows (and
+   back when it widens); the window grows or shrinks by the difference, so
+   its content keeps its size. */
+- (void) vtFitMenuBarOfWindow: (NSWindow *)window
+{
+  HWND hwnd = VTWindowHandle(window);
+  CGFloat given;
+  CGFloat height;
+
+  if (hwnd == NULL || GetMenu(hwnd) == NULL
+      || ![[window windowView] hasMenu])
+    {
+      return;
+    }
+  given = (CGFloat)(intptr_t)GetPropW(hwnd, VTMenuHeightProperty);
+  height = [self menuHeightForWindow: window];
+  if (height != given)
+    {
+      SetPropW(hwnd, VTMenuHeightProperty, (HANDLE)(intptr_t)height);
+      [[window windowView] changeWindowHeight: height - given];
+    }
 }
 
 - (void) setMenu: (NSMenu *)menu forWindow: (NSWindow *)window

@@ -42,4 +42,12 @@
 
 @end
 
+#ifdef _WIN32
+@interface Vitre (Windows)
+/* Gives window as much room for its menu bar as the bar now takes, which
+   changes as Windows wraps it onto more rows or fewer. */
+- (void) vtFitMenuBarOfWindow: (NSWindow *)window;
+@end
+#endif
+
 #endif

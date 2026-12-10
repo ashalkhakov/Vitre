@@ -1,0 +1,132 @@
+diff --git a/XCTest/GNUmakefile b/XCTest/GNUmakefile
+index 39e2864..f68ac02 100644
+--- a/XCTest/GNUmakefile
++++ b/XCTest/GNUmakefile
+@@ -3,7 +3,7 @@ include $(GNUSTEP_MAKEFILES)/common.make
+ PACKAGE_NAME = XCTest
+ 
+ LIBRARY_NAME = XCTest
+-XCTest_HEADER_FILES = XCTest.h XCTestAssertions.h XCTestAssertionsImpl.h XCTestCase.h XCTestExpectation.h GSXCTestRunner.h
++XCTest_HEADER_FILES = XCTest.h XCTestAssertions.h XCTestAssertionsImpl.h XCTestCase.h XCTestExpectation.h GSXCTestRunner.h XCTestExport.h
+ XCTest_OBJC_FILES = XCTestAssertions.m XCTestCase.m XCTestExpectation.m GSXCTestRunner.m
+ XCTest_INCLUDE_DIRS = -I../
+ 
+diff --git a/XCTest/GSXCTestRunner.h b/XCTest/GSXCTestRunner.h
+index ca938f3..ce28792 100644
+--- a/XCTest/GSXCTestRunner.h
++++ b/XCTest/GSXCTestRunner.h
+@@ -26,7 +26,9 @@
+ */
+ 
+ #import <Foundation/Foundation.h>
++#import <XCTest/XCTestExport.h>
+ 
++XCTEST_EXPORT_CLASS
+ @interface GSXCTestRunner : NSObject {
+     NSLock *runLock;
+ }
+diff --git a/XCTest/XCTestAssertionsImpl.h b/XCTest/XCTestAssertionsImpl.h
+index c630929..95cca29 100644
+--- a/XCTest/XCTestAssertionsImpl.h
++++ b/XCTest/XCTestAssertionsImpl.h
+@@ -32,12 +32,13 @@
+ #import <XCTest/XCTestCase.h>
+ #include <math.h>
+ 
++XCTEST_EXPORT_CLASS
+ @interface _XCTestCaseInterruptionException : NSException
+ @end
+ 
+-void _XCTFailureHandler(XCTestCase *test, BOOL expected, const char *filePath, NSUInteger lineNumber, NSString *condition, NSString *format, ...);
++XCTEST_EXPORT void _XCTFailureHandler(XCTestCase *test, BOOL expected, const char *filePath, NSUInteger lineNumber, NSString *condition, NSString *format, ...);
+ 
+-void _XCTPreformattedFailureHandler(XCTestCase *test, BOOL expected, NSString *filePath, NSUInteger lineNumber, NSString *condition, NSString *message);
++XCTEST_EXPORT void _XCTPreformattedFailureHandler(XCTestCase *test, BOOL expected, NSString *filePath, NSUInteger lineNumber, NSString *condition, NSString *message);
+ 
+ #define _XCTRegisterFailure(test, condition, ...) \
+ ({ \
+@@ -68,7 +69,7 @@ typedef enum _XCTAssertionType : NSUInteger {
+     _XCTAssertion_NoThrowSpecificNamed,
+ } _XCTAssertionType;
+ 
+-NSString * _XCTFailureFormat (_XCTAssertionType assertionType, NSUInteger formatIndex);
++XCTEST_EXPORT NSString * _XCTFailureFormat (_XCTAssertionType assertionType, NSUInteger formatIndex);
+ 
+ #define _XCTFailureDescription(assertion_type, format_index, ...) \
+ ({ \
+@@ -78,7 +79,7 @@ NSString * _XCTFailureFormat (_XCTAssertionType assertionType, NSUInteger format
+     _Pragma("clang diagnostic pop") \
+ })
+ 
+-NSString * _XCTDescriptionForValue (NSValue *value);
++XCTEST_EXPORT NSString * _XCTDescriptionForValue (NSValue *value);
+ 
+ static inline BOOL _XCTValuesEqualWithAccuracy(long double a, long double b, long double accuracy)
+ {
+diff --git a/XCTest/XCTestCase.h b/XCTest/XCTestCase.h
+index b6b2f70..96b2699 100644
+--- a/XCTest/XCTestCase.h
++++ b/XCTest/XCTestCase.h
+@@ -23,6 +23,7 @@
+ 
+ typedef BOOL (^XCPredicateExpectationHandler)(void);
+ 
++XCTEST_EXPORT_CLASS
+ @interface XCTestCase : NSObject
+ {
+     NSInvocation *_invocation;
+diff --git a/XCTest/XCTestExpectation.h b/XCTest/XCTestExpectation.h
+index 1e6db32..8715789 100644
+--- a/XCTest/XCTestExpectation.h
++++ b/XCTest/XCTestExpectation.h
+@@ -1,12 +1,14 @@
+ #import <Foundation/Foundation.h>
++#import <XCTest/XCTestExport.h>
+ 
+-FOUNDATION_EXPORT NSString * const XCTestErrorDomain;
++XCTEST_EXPORT NSString * const XCTestErrorDomain;
+ typedef NS_ENUM(NSInteger, XCTestErrorCode) {
+     XCTestErrorCodeTimeoutWhileWaiting = 0,
+     XCTestErrorCodeFailureWhileWaiting = 1
+ };
+ typedef void (^XCWaitCompletionHandler)(NSError *error);
+ 
++XCTEST_EXPORT_CLASS
+ @interface XCTestExpectation : NSObject
+ {
+     NSString *_expectationDescription;
+diff --git a/XCTest/XCTestExport.h b/XCTest/XCTestExport.h
+new file mode 100644
+index 0000000..819ecff
+--- /dev/null
++++ b/XCTest/XCTestExport.h
+@@ -0,0 +1,17 @@
++#ifndef XCTEST_EXPORT_H
++#define XCTEST_EXPORT_H
++
++#if defined(_WIN32) && defined(__clang__)
++# if defined(BUILD_libXCTest_DLL)
++#  define XCTEST_EXPORT_CLASS __declspec(dllexport)
++#  define XCTEST_EXPORT extern __declspec(dllexport)
++# else
++#  define XCTEST_EXPORT_CLASS __declspec(dllimport)
++#  define XCTEST_EXPORT extern __declspec(dllimport)
++# endif
++#else
++# define XCTEST_EXPORT_CLASS
++# define XCTEST_EXPORT extern
++#endif
++
++#endif
+diff --git a/meson.build b/meson.build
+index 2008179..6388be4 100644
+--- a/meson.build
++++ b/meson.build
+@@ -56,6 +56,7 @@ headers = [
+ 	'XCTest/XCTestCase.h',
+ 	'XCTest/XCTestExpectation.h',
+ 	'XCTest/GSXCTestRunner.h',
++	'XCTest/XCTestExport.h',
+ ]
+ 
+ include_dirs = include_directories(

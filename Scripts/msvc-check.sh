@@ -14,7 +14,7 @@ xctest=${RUNNER_TEMP:-/tmp}/xctest
 rm -rf "$xctest"
 git clone -q https://github.com/gnustep/tools-xctest "$xctest"
 git -C "$xctest" checkout -q "${XCTEST_COMMIT:-master}"
-git -C "$xctest" apply "$PWD/.github/xctest-patches/catch-and-finally-apart.patch"
+git -C "$xctest" apply "$PWD"/.github/xctest-patches/*.patch
 make -C "$xctest" -j"$(nproc)"
 make -C "$xctest" install
 

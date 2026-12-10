@@ -207,6 +207,7 @@ jobs:
           winget install --accept-source-agreements --accept-package-agreements --source winget NASM
           git clone -q https://github.com/gnustep/tools-windows-msvc "%RUNNER_TEMP%\msvc"
           git -C "%RUNNER_TEMP%\msvc" checkout -q %MSVC_TOOLCHAIN_COMMIT%
+          del "%RUNNER_TEMP%\msvc\patches\gnustep-back-remove-tools.patch"
           cd /d "%RUNNER_TEMP%\msvc"
           set "BASH=msys2 -c"
           set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%PATH%"

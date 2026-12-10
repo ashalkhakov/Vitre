@@ -1,0 +1,13 @@
+diff --git a/GNUmakefile b/GNUmakefile
+index a25c96a..891480f 100644
+--- a/GNUmakefile
++++ b/GNUmakefile
+@@ -51,7 +51,7 @@ _have_makefiles := $(shell test -f config.make -o -f back.make && echo yes)
+ # The list of subproject directories
+ #
+ ifeq ($(_have_makefiles),yes)
+-SUBPROJECTS = Source Tools
++SUBPROJECTS = Source
+ 
+ ifneq ($(fonts), no)
+ SUBPROJECTS += Fonts

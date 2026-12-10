@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="24127" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="24127"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="NSApplication">
+            <connections>
+                <outlet property="delegate" destination="sc-ctl-001" id="sc-con-001"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <customObject id="sc-ctl-001" customClass="VTShowcaseController"/>
+        <menu title="Showcase" systemMenu="main" id="sc-mnu-001">
+            <items>
+                <menuItem title="Showcase" id="sc-itm-001">
+                    <menu key="submenu" title="Showcase" systemMenu="apple" id="sc-mnu-002">
+                        <items>
+                            <menuItem title="About Showcase" id="sc-itm-002">
+                                <connections>
+                                    <action selector="orderFrontStandardAboutPanel:" target="-2" id="sc-con-002"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-003"/>
+                            <menuItem title="Hide Showcase" keyEquivalent="h" id="sc-itm-004">
+                                <connections>
+                                    <action selector="hide:" target="-1" id="sc-con-003"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Quit Showcase" keyEquivalent="q" id="sc-itm-005">
+                                <connections>
+                                    <action selector="terminate:" target="-1" id="sc-con-004"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+            </items>
+        </menu>
+    </objects>
+</document>

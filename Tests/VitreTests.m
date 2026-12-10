@@ -21,15 +21,42 @@
   return theme;
 }
 
-- (void) testTheSystemFontBecomesGNUstepsFont
+/* Fonts are found through the backend, which the application loads. */
++ (void) setUp
+{
+  [NSApplication sharedApplication];
+}
+
+#ifdef _WIN32
+#define VTFamily @"Segoe UI"
+#define VTRegular @"SegoeUI"
+#define VTBold @"SegoeUI-Bold"
+#else
+#define VTFamily @"DejaVu Sans"
+#define VTRegular @"DejaVuSans"
+#define VTBold @"DejaVuSans-Bold"
+#endif
+
+- (void) testTheSystemFontFamilyBecomesGNUstepsFonts
 {
   NSDictionary *domain;
 
-  domain = [[[self themeWithFont: @"Segoe UI" size: 12 dark: NO]
+  domain = [[[self themeWithFont: VTFamily size: 12 dark: NO]
               infoDictionary] objectForKey: @"GSThemeDomain"];
-  XCTAssertEqualObjects([domain objectForKey: @"NSFont"], @"Segoe UI");
+  XCTAssertEqualObjects([domain objectForKey: @"NSFont"], VTRegular);
+  XCTAssertEqualObjects([domain objectForKey: @"NSBoldFont"], VTBold);
   XCTAssertEqualObjects([domain objectForKey: @"NSFontSize"], @"12");
   XCTAssertEqualObjects([domain objectForKey: @"NSLabelFontSize"], @"12");
+}
+
+- (void) testAFamilyGNUstepDoesNotHaveLeavesItsFonts
+{
+  NSDictionary *domain;
+
+  domain = [[[self themeWithFont: @"No Such Family" size: 12 dark: NO]
+              infoDictionary] objectForKey: @"GSThemeDomain"];
+  XCTAssertNil([domain objectForKey: @"NSFont"]);
+  XCTAssertNil([domain objectForKey: @"NSBoldFont"]);
 }
 
 - (void) testWithoutASystemFontGNUstepKeepsItsOwn

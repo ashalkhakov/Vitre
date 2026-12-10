@@ -30,6 +30,21 @@ typedef struct
   int highContrast;
 } VTAccentToken;
 
+typedef struct
+{
+  const char *name;
+  const char *edge;
+  const char *body;
+  BOOL darkEdgeAtBottom;
+  BOOL lightEdgeAtBottom;
+} VTElevation;
+
+typedef struct
+{
+  const char *name;
+  const char *states[4];
+} VTPart;
+
 #include "VTTokens.inc"
 
 #define VTCount(a) (sizeof(a) / sizeof((a)[0]))
@@ -192,6 +207,72 @@ static const VTSystemColorSource VTSystemColorSources[] = {
         }
     }
   return nil;
+}
+
+- (NSString *) tokenForPart: (NSString *)part state: (VTControlState)state
+{
+  const char *name = [part UTF8String];
+  unsigned int i;
+
+  if (name == NULL || (int)state < VTStateRest || state > VTStateDisabled)
+    {
+      return nil;
+    }
+  for (i = 0; i < VTCount(VTParts); i++)
+    {
+      if (strcmp(VTParts[i].name, name) == 0)
+        {
+          return [NSString stringWithUTF8String: VTParts[i].states[state]];
+        }
+    }
+  return nil;
+}
+
+- (BOOL) isElevationBorder: (NSString *)token
+                    border: (VTElevationBorder *)border
+{
+  const char *name = [token UTF8String];
+  unsigned int i;
+
+  if (name == NULL)
+    {
+      return NO;
+    }
+  for (i = 0; i < VTCount(VTElevations); i++)
+    {
+      const VTElevation *e = &VTElevations[i];
+
+      if (strcmp(e->name, name) == 0)
+        {
+          if (border != NULL)
+            {
+              border->edge = [self colorForToken:
+                                     [NSString stringWithUTF8String: e->edge]];
+              border->body = [self colorForToken:
+                                     [NSString stringWithUTF8String: e->body]];
+              border->edgeAtBottom = [_appearance isDark]
+                ? e->darkEdgeAtBottom : e->lightEdgeAtBottom;
+            }
+          return YES;
+        }
+    }
+  return NO;
+}
+
+- (NSColor *) colorForPart: (NSString *)part state: (VTControlState)state
+{
+  NSString *token = [self tokenForPart: part state: state];
+  VTElevationBorder border;
+
+  if (token == nil)
+    {
+      return nil;
+    }
+  if ([self isElevationBorder: token border: &border])
+    {
+      return border.body;
+    }
+  return [self colorForToken: token];
 }
 
 - (NSColor *) solidColorForToken: (NSString *)token

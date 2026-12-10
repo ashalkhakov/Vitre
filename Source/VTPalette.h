@@ -17,6 +17,25 @@
 @class NSColorList;
 @class VTAppearance;
 
+/* The states WinUI's control templates have a brush for: rest,
+   PointerOver, Pressed, Disabled. */
+typedef enum
+{
+  VTStateRest = 0,
+  VTStateHover,
+  VTStatePressed,
+  VTStateDisabled
+} VTControlState;
+
+/* An elevation border (ControlElevationBorder and the like): a one-pixel
+   edge in one colour, the rest of the outline in another. */
+typedef struct
+{
+  NSColor *edge;
+  NSColor *body;
+  BOOL edgeAtBottom;
+} VTElevationBorder;
+
 /* WinUI 3's colour tokens (Common_themeresources_any.xaml of
    microsoft-ui-xaml) for one appearance: the light or dark value, the
    accent's shade, or in high contrast the system colour WinUI maps it to.
@@ -41,6 +60,19 @@
    (SolidBackgroundFillColorBase), opaque: for what GNUstep draws without
    blending. */
 - (NSColor *) solidColorForToken: (NSString *)token;
+
+/* The brush a part of a control (WinUI's names: "ButtonBackground",
+   "CheckBoxCheckBackgroundFillChecked") takes in a state: a token, or an
+   elevation border's name; nil for an unknown part. */
+- (NSString *) tokenForPart: (NSString *)part state: (VTControlState)state;
+
+/* The colour of a part in a state; an elevation border answers its body's
+   colour. */
+- (NSColor *) colorForPart: (NSString *)part state: (VTControlState)state;
+
+/* Whether token names an elevation border, and if so its colours. */
+- (BOOL) isElevationBorder: (NSString *)token
+                    border: (VTElevationBorder *)border;
 
 /* GNUstep's system colours (NSColor's controlColor, textColor and the
    rest) named "System", as GSTheme's -colors returns them. */

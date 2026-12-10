@@ -15,6 +15,7 @@
 #import <GNUstepGUI/GSTheme.h>
 
 @class VTAppearance;
+@class VTDrawing;
 @class VTPalette;
 
 /* The theme: hands GNUstep the colours and fonts of the appearance Windows
@@ -23,6 +24,7 @@
 @interface Vitre : GSTheme
 {
   VTPalette *_palette;
+  VTDrawing *_drawing;
   NSColorList *_systemColors;
   NSDictionary *_info;
 }
@@ -30,6 +32,9 @@
 /* The palette of the appearance the theme was made (or last refreshed)
    with. */
 - (VTPalette *) palette;
+
+/* What draws the controls, in the palette's colours. */
+- (VTDrawing *) drawing;
 
 /* Takes appearance as the one Windows has now: the colours, the defaults
    and everything drawn follow it. */

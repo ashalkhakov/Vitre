@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
-"""Writes Source/VTTokens.inc, the Fluent colour tokens VTPalette serves,
-from WinUI 3's Common_themeresources_any.xaml (microsoft-ui-xaml,
-controls/dev/CommonStyles/).
+"""Writes Source/VTTokens.inc, the Fluent colours VTPalette serves, from
+WinUI 3's theme resources (microsoft-ui-xaml, controls/dev/CommonStyles/):
 
-    Scripts/fluent-tokens.py Common_themeresources_any.xaml > Source/VTTokens.inc
+    Scripts/fluent-tokens.py Common_themeresources_any.xaml \
+        Button_themeresources.xaml CheckBox_themeresources.xaml ... \
+        > Source/VTTokens.inc
 
-Each token gets its dark ("Default") and light colour, as 0xAARRGGBB, and
-the system colour its high contrast brush names. Tokens whose brush takes
-an accent shade (AccentFillColorDefault and the like) are listed in
-VTAccentTokens instead, with the shade and opacity of each theme.
+From the first file:
+  VTTokens        each colour token: its dark ("Default") and light colour,
+                  as 0xAARRGGBB, and the system colour high contrast takes.
+  VTAccentTokens  the tokens whose brush is an accent shade: the shade and
+                  opacity of each theme.
+  VTElevations    the elevation borders (ControlElevationBorder and the
+                  like): the token of their one-pixel edge, of the rest, and
+                  whether the edge is at the bottom in each theme.
+From the others:
+  VTParts         each part of a control (ButtonBackground, ...) with the
+                  brush of its four states: rest, PointerOver, Pressed,
+                  Disabled.
 """
 import re
 import sys
@@ -18,6 +27,8 @@ X = "{http://schemas.microsoft.com/winfx/2006/xaml}"
 SYSTEM = ["Window", "WindowText", "Highlight", "HighlightText",
           "ButtonFace", "ButtonText", "GrayText", "Hotlight"]
 SHADES = ["Light3", "Light2", "Light1", "", "Dark1", "Dark2", "Dark3"]
+STATES = ["", "PointerOver", "Pressed", "Disabled"]
+REF = re.compile(r"\{(?:Static|Theme)Resource (\w+)\}")
 
 
 def argb(text):
@@ -27,48 +38,71 @@ def argb(text):
     return "0x" + h.upper()
 
 
-def dictionaries(root):
+def dictionaries(path):
     out = {}
-    for d in root.iter():
+    for d in ET.parse(path).getroot().iter():
         if d.tag.endswith("ResourceDictionary") and d.get(X + "Key"):
             out[d.get(X + "Key")] = d
     return out
 
 
 def entries(d):
-    colors, brushes = {}, {}
+    colors, brushes, gradients = {}, {}, {}
     for e in d:
         key = e.get(X + "Key")
         if key is None:
             continue
         if e.tag.endswith("}Color"):
             colors[key] = e.text
-        elif e.tag.endswith("SolidColorBrush") and key.endswith("Brush"):
-            brushes[key[:-5]] = (e.get("Color") or "", e.get("Opacity"))
-    return colors, brushes
+        elif e.tag.endswith("SolidColorBrush"):
+            brushes[key] = (e.get("Color") or "", e.get("Opacity"))
+        elif e.tag.endswith("LinearGradientBrush"):
+            gradients[key] = e
+        elif e.tag.endswith("StaticResource"):
+            brushes[key] = ("{StaticResource %s}" % e.get("ResourceKey"), None)
+    return colors, brushes, gradients
 
 
 def shade(ref):
     m = re.match(r"\{ThemeResource SystemAccentColor(\w*)\}", ref)
-    if not m:
-        return None
-    return SHADES.index(m.group(1))
+    return SHADES.index(m.group(1)) if m else None
+
+
+def token_of(brush):
+    """A brush's name as VTPalette knows it: the token without "Brush"."""
+    return brush[:-5] if brush.endswith("Brush") else brush
+
+
+def elevation(g):
+    """(edge token, body token, edge at the bottom) of a gradient border."""
+    stops = []
+    for s in g.iter():
+        if s.tag.endswith("GradientStop"):
+            stops.append((float(s.get("Offset")),
+                          REF.search(s.get("Color")).group(1)))
+    flipped = any(t.tag.endswith("ScaleTransform") and t.get("ScaleY") == "-1"
+                  for t in g.iter())
+    stops.sort()
+    if g.get("MappingMode") == "RelativeToBoundingBox":
+        # Its lower part takes the last stop's colour.
+        return stops[-1][1], stops[0][1], True
+    # Absolute over three pixels: the first stop's colour is the edge.
+    return stops[0][1], stops[-1][1], flipped
 
 
 def main():
-    root = ET.parse(sys.argv[1]).getroot()
-    ds = dictionaries(root)
-    dark_c, dark_b = entries(ds["Default"])
-    light_c, light_b = entries(ds["Light"])
-    _, hc_b = entries(ds["HighContrast"])
+    common = dictionaries(sys.argv[1])
+    dark_c, dark_b, dark_g = entries(common["Default"])
+    light_c, light_b, light_g = entries(common["Light"])
+    _, hc_b, _ = entries(common["HighContrast"])
 
     def hc_of(token):
         m = re.match(r"\{ThemeResource SystemColor(\w+)Color\}",
-                     hc_b.get(token, ("", None))[0])
+                     hc_b.get(token + "Brush", hc_b.get(token, ("", None)))[0])
         return "VTSystem" + m.group(1) if m and m.group(1) in SYSTEM else "-1"
 
     print("/* Generated by Scripts/fluent-tokens.py from microsoft-ui-xaml's")
-    print("   Common_themeresources_any.xaml. Do not edit. */")
+    print("   theme resources. Do not edit. */")
     print()
     print("static const VTToken VTTokens[] = {")
     for token in sorted(dark_c):
@@ -79,13 +113,44 @@ def main():
     print("};")
     print()
     print("static const VTAccentToken VTAccentTokens[] = {")
-    for token in sorted(dark_b):
-        d, l = dark_b[token], light_b.get(token)
+    for brush in sorted(dark_b):
+        d, l = dark_b[brush], light_b.get(brush)
         if l is None or shade(d[0]) is None or shade(l[0]) is None:
             continue
+        token = token_of(brush)
         print('  {"%s", %d, %s, %d, %s, %s},'
               % (token, shade(d[0]), d[1] or "1.0", shade(l[0]),
                  l[1] or "1.0", hc_of(token)))
+    print("};")
+    print()
+    print("static const VTElevation VTElevations[] = {")
+    for brush in sorted(dark_g):
+        if brush not in light_g or not brush.endswith("ElevationBorderBrush"):
+            continue
+        de, db, dbottom = elevation(dark_g[brush])
+        le, lb, lbottom = elevation(light_g[brush])
+        if (de, db) != (le, lb):
+            sys.exit("%s: its stops differ between themes" % brush)
+        print('  {"%s", "%s", "%s", %s, %s},'
+              % (token_of(brush), de, db,
+                 "YES" if dbottom else "NO", "YES" if lbottom else "NO"))
+    print("};")
+    print()
+    print("static const VTPart VTParts[] = {")
+    for path in sys.argv[2:]:
+        light = entries(dictionaries(path)["Light"])[1]
+        parts = sorted(k for k in light
+                       if not any(k.endswith(s) for s in STATES[1:])
+                       and all(k + s in light for s in STATES))
+        for part in parts:
+            names = []
+            for s in STATES:
+                m = REF.search(light[part + s][0])
+                if m is None:
+                    break
+                names.append('"%s"' % token_of(m.group(1)))
+            if len(names) == len(STATES):
+                print('  {"%s", {%s}},' % (part, ", ".join(names)))
     print("};")
 
 

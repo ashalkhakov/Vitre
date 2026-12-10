@@ -30,11 +30,24 @@ defaults write NSGlobalDomain GSTheme Vitre
 
 or for one run: `MyApp.exe -GSTheme Vitre`.
 
+## Looking at it
+
+`Showcase/` is a window of controls in every state:
+
+```sh
+make -C Showcase
+openapp Showcase/Showcase.app -GSTheme "$PWD/Vitre.theme"
+```
+
+With `-VitreSnapshot file.png` it writes the window to a picture and quits;
+off Windows, `-VitreDark YES` stands for Windows' dark mode.
+
 ## Where its colours come from
 
 From WinUI 3's own theme resources: `Scripts/fluent-tokens.py` turns
-microsoft-ui-xaml's `Common_themeresources_any.xaml` into
-`Source/VTTokens.inc`. The accent and its shades are the ones Windows keeps
+microsoft-ui-xaml's `Common_themeresources_any.xaml` and the controls'
+`*_themeresources.xaml` into `Source/VTTokens.inc`: the colour tokens, and
+which token each part of a control takes in each state. The accent and its shades are the ones Windows keeps
 (`AccentPalette`), and in a contrast theme every colour is one the theme
 sets.
 

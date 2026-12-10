@@ -10,9 +10,25 @@
 
 #import "Vitre.h"
 #import "VTAppearance.h"
+#import "VTControlImages.h"
+#import "VTDrawing.h"
 #import "VTPalette.h"
 
+@interface Vitre (OriginalMethods)
++ (void) vtRememberButtonMethods;
++ (void) vtRememberEventMethods;
+@end
+
 @implementation Vitre
+
++ (void) initialize
+{
+  if (self == [Vitre class])
+    {
+      [self vtRememberButtonMethods];
+      [self vtRememberEventMethods];
+    }
+}
 
 - (id) initWithBundle: (NSBundle *)bundle
 {
@@ -26,6 +42,7 @@
 - (void) dealloc
 {
   [_palette release];
+  [_drawing release];
   [_systemColors release];
   [_info release];
   [super dealloc];
@@ -36,16 +53,43 @@
   return _palette;
 }
 
+- (VTDrawing *) drawing
+{
+  return _drawing;
+}
+
 - (void) setAppearance: (VTAppearance *)appearance
 {
   VTPalette *palette = [[VTPalette alloc] initWithAppearance: appearance];
 
   [_palette release];
   _palette = palette;
+  [_drawing release];
+  _drawing = [[VTDrawing alloc] initWithPalette: palette];
   [_systemColors release];
   _systemColors = nil;
   [_info release];
   _info = nil;
+  if ([GSTheme theme] == self)
+    {
+      [VTControlImages installWithDrawing: _drawing];
+    }
+}
+
+/* GSTheme's activation loads the named images from their files; Vitre's
+   own are put in after it, and the windows drawn again with them. */
+- (void) activate
+{
+  NSEnumerator *e;
+  NSWindow *window;
+
+  [super activate];
+  [VTControlImages installWithDrawing: _drawing];
+  e = [[NSApp windows] objectEnumerator];
+  while ((window = [e nextObject]) != nil)
+    {
+      [[[window contentView] superview] setNeedsDisplay: YES];
+    }
 }
 
 - (NSColorList *) colors
@@ -55,6 +99,46 @@
       _systemColors = [[_palette systemColorList] retain];
     }
   return _systemColors;
+}
+
+/* GNUstep's name for the upright font of family closest to weight (5 is
+   regular, 9 bold, as NSFontManager counts), or nil when the family is
+   not one GNUstep knows. */
+- (NSString *) vtFontOfFamily: (NSString *)family weight: (int)weight
+{
+  NSArray *members = nil;
+  NSString *best = nil;
+  int bestDistance = 1000;
+  NSUInteger i;
+
+  NS_DURING
+    {
+      members = [[NSFontManager sharedFontManager]
+                  availableMembersOfFontFamily: family];
+    }
+  NS_HANDLER
+    {
+      members = nil;
+    }
+  NS_ENDHANDLER
+  for (i = 0; i < [members count]; i++)
+    {
+      NSArray *member = [members objectAtIndex: i];
+      int distance;
+
+      if ([member count] < 4
+          || ([[member objectAtIndex: 3] unsignedIntValue] & NSItalicFontMask))
+        {
+          continue;
+        }
+      distance = abs([[member objectAtIndex: 2] intValue] - weight);
+      if (distance < bestDistance)
+        {
+          bestDistance = distance;
+          best = [member objectAtIndex: 0];
+        }
+    }
+  return best;
 }
 
 /* The theme's defaults (GSThemeDomain) with the system's message font
@@ -80,13 +164,23 @@
         }
       if ([appearance fontName] != nil)
         {
-          NSString *size;
+          NSString *regular = [self vtFontOfFamily: [appearance fontName]
+                                            weight: 5];
+          NSString *bold = [self vtFontOfFamily: [appearance fontName]
+                                         weight: 9];
+          NSString *size = [NSString stringWithFormat: @"%g",
+                                     (double)[appearance fontSize]];
 
-          size = [NSString stringWithFormat: @"%g",
-                           (double)[appearance fontSize]];
-          [domain setObject: [appearance fontName] forKey: @"NSFont"];
-          [domain setObject: size forKey: @"NSFontSize"];
-          [domain setObject: size forKey: @"NSLabelFontSize"];
+          if (regular != nil)
+            {
+              [domain setObject: regular forKey: @"NSFont"];
+              [domain setObject: size forKey: @"NSFontSize"];
+              [domain setObject: size forKey: @"NSLabelFontSize"];
+            }
+          if (bold != nil && ![bold isEqualToString: regular])
+            {
+              [domain setObject: bold forKey: @"NSBoldFont"];
+            }
         }
       [info setObject: domain forKey: @"GSThemeDomain"];
       _info = [info copy];

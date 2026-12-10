@@ -1,0 +1,190 @@
+name: Build
+
+# Vitre, built and tested on every GNUstep it is for, by its own makefiles
+# (make, make check, make -C Showcase):
+#
+#   our stack     gnustep-release-actions' workflows, on the patched stack
+#                 of .github/pins.env, Linux and Windows (CLANG64): built,
+#                 tested, installed, and published as an archive
+#                 (vitre-<version>-ubuntu22.04-<arch>.tar.xz,
+#                 vitre-<version>-windows-clang64-x86_64.tar.xz) for the
+#                 applications that bundle it;
+#   MSYS2         its own GNUstep packages, in CLANG64 and UCRT64 (both
+#                 clang and libobjc2): built, tested (GNUstep's XCTest
+#                 built from source), the Showcase run with the theme and
+#                 its windows written;
+#   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC and
+#                 its runtime): built, the Showcase run (XCTest needs
+#                 blocks, which GCC lacks).
+#
+# Every Windows build of the theme is uploaded as Vitre.theme in a zip, with
+# the Showcase's pictures; for a v* tag (or a run started by hand with one)
+# the zips are attached to the tag's release (a pre-release when the tag has
+# a '-'): vitre-<version>-msys2-<clang64|ucrt64>-x86_64.zip, each for the
+# GNUstep it was built with. gnustep/tools-windows-msvc is not among them:
+# its gnustep-back draws nothing on screen (headless only), so no
+# application there has windows to theme.
+on:
+  push:
+    branches-ignore: ['copilot/**']
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'A v* tag to build and release (empty: this branch, as artifacts)'
+        required: false
+        default: ''
+
+# Pushes only: a push to a branch already shows its checks on the branch's
+# pull request. A newer push supersedes the run before it; a release is
+# never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  # GNUstep's XCTest, built from source where the GNUstep has none.
+  XCTEST_COMMIT: 5c84fc34da8275739dd2e26f9deb7bb0845ca2e1
+
+jobs:
+  linux:
+    uses: ashalkhakov/gnustep-release-actions/.github/workflows/linux.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+      library: true
+
+  windows:
+    uses: ashalkhakov/gnustep-release-actions/.github/workflows/windows.yml@v1
+    with:
+      tag: ${{ inputs.tag }}
+      library: true
+    secrets: inherit
+
+  msys2:
+    name: MSYS2's GNUstep (${{ matrix.msystem }})
+    runs-on: windows-2025
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - msystem: CLANG64
+            tests: true
+          - msystem: UCRT64
+            tests: true
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # A checkout with CRLF line endings breaks the makefiles' shell lines.
+      - name: Line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ashalkhakov/gnustep-release-actions
+          ref: v1
+          path: .release-actions
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.msystem }}
+          update: true
+          install: make git zip python
+          pacboy: >-
+            clang:p lld:p
+            gnustep-make:p gnustep-base:p gnustep-gui:p gnustep-back:p
+
+      - name: Version
+        run: .release-actions/scripts/version.sh
+
+      - name: Stamp the version
+        run: .release-actions/scripts/stamp-version.sh
+
+      - name: make
+        run: make -j"$(nproc)"
+
+      - name: XCTest
+        if: matrix.tests
+        run: |
+          git clone -q https://github.com/gnustep/tools-xctest "$RUNNER_TEMP/xctest"
+          git -C "$RUNNER_TEMP/xctest" checkout -q "$XCTEST_COMMIT"
+          make -C "$RUNNER_TEMP/xctest" -j"$(nproc)"
+          make -C "$RUNNER_TEMP/xctest" install
+
+      - name: make check
+        if: matrix.tests
+        run: make check
+
+      - name: The Showcase, with the theme
+        run: |
+          make -C Showcase -j"$(nproc)"
+          mkdir -p out
+          timeout 300 ./Showcase/Showcase.app/Showcase.exe \
+            -GSTheme "$(cygpath -w "$PWD/Vitre.theme")" \
+            -VitreSnapshot "$(cygpath -w "$PWD/out/showcase.png")"
+          test -s out/showcase.png && test -s out/showcase-views.png
+
+      - name: The theme's zip
+        run: |
+          env=$(echo "${{ matrix.msystem }}" | tr '[:upper:]' '[:lower:]')
+          zip -qr "out/vitre-$APP_VERSION-msys2-$env-x86_64.zip" Vitre.theme
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitre-msys2-${{ matrix.msystem }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: env.TAG != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          prerelease: ${{ contains(env.TAG, '-') }}
+          files: out/*.zip
+
+  debian:
+    name: Debian's GNUstep (GCC)
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 30
+    steps:
+      - name: Packages
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            gnustep-devel xvfb xauth git ca-certificates
+
+      - uses: actions/checkout@v4
+
+      - name: make
+        run: |
+          . /usr/share/GNUstep/Makefiles/GNUstep.sh
+          make -j"$(nproc)"
+
+      - name: The Showcase, with the theme
+        run: |
+          . /usr/share/GNUstep/Makefiles/GNUstep.sh
+          make -C Showcase -j"$(nproc)"
+          mkdir -p out
+          timeout 300 xvfb-run -a -s '-screen 0 1280x1024x24' \
+            ./Showcase/Showcase.app/Showcase -GSTheme "$PWD/Vitre.theme" \
+            -VitreSnapshot "$PWD/out/showcase.png"
+          test -s out/showcase.png && test -s out/showcase-views.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitre-debian
+          path: out/*
+          if-no-files-found: error

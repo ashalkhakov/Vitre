@@ -1,0 +1,17 @@
+{
+  GSThemeDetails = "Windows 11's look for GNUstep applications: Fluent controls in the system's light or dark mode, accent colour and font, native title bars, menus and file and print dialogs.";
+  GSThemeAuthors = (
+    "Artyom Shalkhakov"
+  );
+  GSThemeLicense = "GNU LGPL 2.1 or later";
+  GSThemeVersion = "0.1.0";
+  GSThemeIcon = "VitreIcon.png";
+  GSThemePreview = "VitrePreview.png";
+  GSThemeDomain = {
+    GSBackHandlesWindowDecorations = YES;
+    NSMenuInterfaceStyle = NSWindows95InterfaceStyle;
+    NSScrollViewInterfaceStyle = NSWindows95InterfaceStyle;
+    NSScrollerInterfaceStyle = NSWindows95InterfaceStyle;
+    GSScrollViewNoInnerBorder = YES;
+  };
+}

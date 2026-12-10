@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="24127" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="24127"/>
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="NSApplication">
+            <connections>
+                <outlet property="delegate" destination="sc-ctl-001" id="sc-con-001"/>
+            </connections>
+        </customObject>
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
+        <customObject id="-3" userLabel="Application" customClass="NSObject"/>
+        <customObject id="sc-ctl-001" customClass="VTShowcaseController"/>
+        <menu title="Showcase" systemMenu="main" id="sc-mnu-001">
+            <items>
+                <menuItem title="Showcase" id="sc-itm-001">
+                    <menu key="submenu" title="Showcase" systemMenu="apple" id="sc-mnu-002">
+                        <items>
+                            <menuItem title="About Showcase" id="sc-itm-002">
+                                <connections>
+                                    <action selector="orderFrontStandardAboutPanel:" target="-2" id="sc-con-002"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-003"/>
+                            <menuItem title="Hide Showcase" keyEquivalent="h" id="sc-itm-004">
+                                <connections>
+                                    <action selector="hide:" target="-1" id="sc-con-003"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Quit Showcase" keyEquivalent="q" id="sc-itm-005">
+                                <connections>
+                                    <action selector="terminate:" target="-1" id="sc-con-004"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+                <menuItem title="File" id="sc-itm-100">
+                    <menu key="submenu" title="File" id="sc-mnu-100">
+                        <items>
+                            <menuItem title="New" keyEquivalent="n" id="sc-itm-101">
+                                <connections>
+                                    <action selector="newDocument:" target="-1" id="sc-con-101"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Open…" keyEquivalent="o" id="sc-itm-102">
+                                <connections>
+                                    <action selector="openDocument:" target="-1" id="sc-con-102"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-103"/>
+                            <menuItem title="Save" keyEquivalent="s" id="sc-itm-104">
+                                <connections>
+                                    <action selector="saveDocument:" target="-1" id="sc-con-104"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Save As…" keyEquivalent="S" id="sc-itm-106">
+                                <connections>
+                                    <action selector="saveDocumentAs:" target="-1" id="sc-con-106"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Close" keyEquivalent="w" id="sc-itm-105">
+                                <connections>
+                                    <action selector="performClose:" target="-1" id="sc-con-105"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-107"/>
+                            <menuItem title="Page Setup…" keyEquivalent="P" id="sc-itm-108">
+                                <connections>
+                                    <action selector="runPageLayout:" target="-1" id="sc-con-108"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Print…" keyEquivalent="p" id="sc-itm-109">
+                                <connections>
+                                    <action selector="print:" target="-1" id="sc-con-109"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+                <menuItem title="Edit" id="sc-itm-110">
+                    <menu key="submenu" title="Edit" id="sc-mnu-110">
+                        <items>
+                            <menuItem title="Undo" keyEquivalent="z" id="sc-itm-111">
+                                <connections>
+                                    <action selector="undo:" target="-1" id="sc-con-111"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Redo" keyEquivalent="Z" id="sc-itm-112">
+                                <connections>
+                                    <action selector="redo:" target="-1" id="sc-con-112"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="sc-itm-113"/>
+                            <menuItem title="Cut" keyEquivalent="x" id="sc-itm-114">
+                                <connections>
+                                    <action selector="cut:" target="-1" id="sc-con-114"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Copy" keyEquivalent="c" id="sc-itm-115">
+                                <connections>
+                                    <action selector="copy:" target="-1" id="sc-con-115"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Paste" keyEquivalent="v" id="sc-itm-116">
+                                <connections>
+                                    <action selector="paste:" target="-1" id="sc-con-116"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Select All" keyEquivalent="a" id="sc-itm-117">
+                                <connections>
+                                    <action selector="selectAll:" target="-1" id="sc-con-117"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+            </items>
+        </menu>
+    </objects>
+</document>

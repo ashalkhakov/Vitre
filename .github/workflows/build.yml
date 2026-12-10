@@ -14,7 +14,8 @@ name: Build
 #                 built from source), the Showcase run with the theme and
 #                 its windows written;
 #   MSVC          gnustep/tools-windows-msvc with its GUI, built here (it
-#                 publishes none) with the patches in .github/msvc-patches,
+#                 publishes none) with the patches in .github/msvc-patches
+#                 (GNUstep's XCTest with .github/xctest-patches),
 #                 and cached: built, tested, the Showcase run;
 #   Debian        its own GNUstep packages (13, gnustep-gui 0.32; GCC and
 #                 its runtime): built, the Showcase run (XCTest needs
@@ -236,13 +237,6 @@ jobs:
         run: |
           set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%GNUSTEP_ROOT%\bin;%PATH%"
           msys2 -c "XCTEST_COMMIT=%XCTEST_COMMIT% ./Scripts/msvc-check.sh"
-
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: msvc-crash
-          path: source/out/crash
-          if-no-files-found: ignore
 
       - name: The theme's zip
         shell: msys2 {0}

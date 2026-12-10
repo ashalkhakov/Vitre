@@ -1,0 +1,46 @@
+# Vitre
+
+A GNUstep theme that makes an application look and behave like a native
+Windows 11 one: Fluent's controls in the light or dark mode, accent colour,
+contrast theme and font the user chose in Settings, with Windows' own title
+bars and menus.
+
+It is a plain GNUstep theme bundle, written with manual reference counting
+and without blocks, so it builds and runs with any GNUstep on Windows: the
+MSYS2 packages (GCC's runtime or clang's libobjc2) as well as
+gnustep/tools-windows-msvc. Off Windows it builds too, without the system's
+settings, which is how its tests run in CI.
+
+## Building
+
+```sh
+. /path/to/GNUstep.sh        # or GNUstep's own shell
+make
+make install                 # into $(GNUSTEP_LIBRARY)/Themes
+make check                   # the tests: an XCTest bundle (tools-xctest)
+```
+
+## Using it
+
+For every application of a user:
+
+```sh
+defaults write NSGlobalDomain GSTheme Vitre
+```
+
+or for one run: `MyApp.exe -GSTheme Vitre`.
+
+## Where its colours come from
+
+From WinUI 3's own theme resources: `Scripts/fluent-tokens.py` turns
+microsoft-ui-xaml's `Common_themeresources_any.xaml` into
+`Source/VTTokens.inc`. The accent and its shades are the ones Windows keeps
+(`AccentPalette`), and in a contrast theme every colour is one the theme
+sets.
+
+How the code is laid out, and which object does what:
+[docs/DESIGN.md](docs/DESIGN.md).
+
+## Licence
+
+GNU Lesser General Public License, version 2.1 or later ([LICENSE](LICENSE)).

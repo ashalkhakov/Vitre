@@ -252,7 +252,7 @@ VTFreeGlobal(HGLOBAL handle)
 {
   NSSavePanel *panel = [NSSavePanel savePanel];
 
-  [panel setAllowedFileTypes: [NSArray arrayWithObject: @"ps"]];
+  [panel setAllowedFileTypes: [NSArray arrayWithObjects: @"pdf", @"ps", nil]];
   if ([panel runModal] != NSOKButton)
     {
       return NO;

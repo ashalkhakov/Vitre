@@ -52,6 +52,13 @@ It follows Windows' light or dark mode; to have one application always
 light or always dark, set its `VitreDark` default (`defaults write MyApp
 VitreDark YES`).
 
+Printing goes through Windows' Print dialog, but what is printed is
+GNUstep's: it renders the pages as PostScript and sends them to the printer
+as they are. A printer that takes PostScript prints them; any other, and
+Microsoft Print to PDF, gets data it cannot read (Print to PDF writes an
+empty file). To get a PDF, choose Print to file in the dialog: the file is
+written as PDF, or as PostScript when given a `.ps` name.
+
 ## Looking at it
 
 `Showcase/` has two windows: controls in every state, and views (a

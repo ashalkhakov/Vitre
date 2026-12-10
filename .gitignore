@@ -1,0 +1,6 @@
+obj/
+*.theme/
+*.bundle/
+*.app/
+*.d
+.DS_Store

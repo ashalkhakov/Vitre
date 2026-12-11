@@ -39,6 +39,12 @@ out again.
   control shows (the default button, a focused text box, a dragged slider)
   is `Vitre`'s, in the category of the controls it draws (`Vitre+Buttons`,
   `Vitre+Controls`, `Vitre+Views`).
+- **What a scroller's track shows** is the scroller's
+  (`NSScroller (VTTrack)`, `-vtTrackColor`): the background of what it
+  scrolls, else the scroll view's, else the window's, else the system's
+  window background, the first that is a colour which shows. A document
+  view that keeps no colour (nil) or a clear one never leaves the track
+  unpainted.
 - **What GNUstep is told** (its system colours, its fonts, its defaults) is
   `Vitre`'s, through GSTheme's own methods: `-colors`, `-infoDictionary`'s
   `GSThemeDomain`, its drawing methods, and `_override<Class>Method_<sel>`

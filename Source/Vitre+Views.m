@@ -11,6 +11,7 @@
 #import "Vitre.h"
 #import "VTDrawing.h"
 #import "VTInteraction.h"
+#import "VTScrollerTrack.h"
 
 /* WinUI's scroll bar is 12 across collapsed to its thumb; Vitre's keeps
    room for its arrow buttons, as Windows' own scroll bars do. */
@@ -36,33 +37,6 @@
   return VTScrollerWidth;
 }
 
-/* What a scroller's track shows: the background of what it scrolls (a
-   table's, a browser column's matrix, a text view's), else the scroll
-   view's, else the window's. */
-static NSColor *
-VTScrollerTrackColor(NSScroller *scroller)
-{
-  NSView *superview = [scroller superview];
-
-  if ([superview isKindOfClass: [NSScrollView class]])
-    {
-      NSScrollView *scrollView = (NSScrollView *)superview;
-      id document = [scrollView documentView];
-
-      if ([document respondsToSelector: @selector(backgroundColor)]
-          && (![document respondsToSelector: @selector(drawsBackground)]
-              || [document drawsBackground]))
-        {
-          return [document backgroundColor];
-        }
-      if ([scrollView drawsBackground])
-        {
-          return [scrollView backgroundColor];
-        }
-    }
-  return [[scroller window] backgroundColor];
-}
-
 - (void) drawScrollerRect: (NSRect)rect
                    inView: (NSView *)view
                   hitPart: (NSScrollerPart)hitPart
@@ -80,7 +54,7 @@ VTScrollerTrackColor(NSScroller *scroller)
   NSRect knob = [scroller rectForPart: NSScrollerKnob];
   int i;
 
-  [VTScrollerTrackColor(scroller) set];
+  [[scroller vtTrackColor] set];
   NSRectFill(NSIntersectionRect([scroller bounds], rect));
   if (!NSIsEmptyRect(knob))
     {
@@ -471,6 +445,56 @@ VTHasTabStrip(NSTabViewType type)
                            selected: state == GSThemeSelectedState
                               state: [cell isEnabled] ? VTStateRest
                                                       : VTStateDisabled];
+}
+
+@end
+
+/* A colour counts when it is there and shows: a document view that keeps
+   no colour of its own (nil) or a clear one leaves the track unpainted,
+   which a window's buffer shows as black. */
+static BOOL
+VTShows(NSColor *colour)
+{
+  return colour != nil && [colour alphaComponent] > 0.0;
+}
+
+@implementation NSScroller (VTTrack)
+
+- (NSColor *) vtTrackColor
+{
+  NSView *superview = [self superview];
+  NSColor *colour;
+
+  if ([superview isKindOfClass: [NSScrollView class]])
+    {
+      NSScrollView *scrollView = (NSScrollView *)superview;
+      id document = [scrollView documentView];
+
+      if ([document respondsToSelector: @selector(backgroundColor)]
+          && (![document respondsToSelector: @selector(drawsBackground)]
+              || [document drawsBackground]))
+        {
+          colour = [document backgroundColor];
+          if (VTShows(colour))
+            {
+              return colour;
+            }
+        }
+      if ([scrollView drawsBackground])
+        {
+          colour = [scrollView backgroundColor];
+          if (VTShows(colour))
+            {
+              return colour;
+            }
+        }
+    }
+  colour = [[self window] backgroundColor];
+  if (VTShows(colour))
+    {
+      return colour;
+    }
+  return [NSColor windowBackgroundColor];
 }
 
 @end

@@ -220,6 +220,38 @@
   XCTAssertEqualWithAccuracy(heights.height, bar, 0.5);
 }
 
+- (void) testAWindowOrderedInAfterTheMainMenuHasItsMenuBar
+{
+  GSTheme *previous = [[GSTheme theme] retain];
+  NSMenu *previousMenu = [[NSApp mainMenu] retain];
+  NSMenu *main = [self mainMenuWith: [NSArray arrayWithObject: @"File"]];
+  NSWindow *window;
+
+  [GSTheme setTheme: [self builtTheme]];
+  [NSApp setMainMenu: main];
+  [[NSRunLoop currentRunLoop] runUntilDate:
+    [NSDate dateWithTimeIntervalSinceNow: 0.3]];
+  window = [[NSWindow alloc]
+             initWithContentRect: NSMakeRect(100, 100, 300, 200)
+                       styleMask: NSTitledWindowMask | NSClosableWindowMask
+                         backing: NSBackingStoreBuffered
+                           defer: NO];
+  [window setReleasedWhenClosed: NO];
+  [window orderFront: nil];
+  [[NSRunLoop currentRunLoop] runUntilDate:
+    [NSDate dateWithTimeIntervalSinceNow: 0.3]];
+
+  XCTAssertTrue(GetMenu(VTWindowHandle(window)) != NULL);
+  XCTAssertEqual([window menu], main);
+
+  [window close];
+  [window release];
+  [NSApp setMainMenu: previousMenu];
+  [previousMenu release];
+  [GSTheme setTheme: previous];
+  [previous release];
+}
+
 - (void) vtTestSave: (id)sender
 {
 }

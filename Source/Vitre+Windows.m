@@ -299,7 +299,9 @@ VTMenuBarHeight(HWND hwnd)
 
 /* Runs as -[NSWindow orderWindow:relativeTo:] (self is the window): the
    title bar and the menu bar take Vitre's look before Windows shows
-   them. */
+   them, and a window that can be main and has no menu bar is given the
+   main menu's; GNUstep gives the windows a menu bar only when the main
+   menu is set or changes, so a window ordered in after that has none. */
 - (void) _overrideNSWindowMethod_orderWindow: (NSWindowOrderingMode)place
                                   relativeTo: (NSInteger)otherWin
 {
@@ -312,6 +314,14 @@ VTMenuBarHeight(HWND hwnd)
     {
       ((void (*)(id, SEL, NSWindowOrderingMode, NSInteger))originalOrderWindow)
         (self, @selector(orderWindow:relativeTo:), place, otherWin);
+    }
+  if (place != NSWindowOut
+      && [[GSTheme theme] isKindOfClass: [Vitre class]]
+      && [NSApp mainMenu] != nil
+      && GetMenu(VTWindowHandle((NSWindow *)self)) == NULL)
+    {
+      [(Vitre *)[GSTheme theme] updateMenu: [NSApp mainMenu]
+                                 forWindow: (NSWindow *)self];
     }
 }
 

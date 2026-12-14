@@ -90,7 +90,7 @@ out again.
   segmented controls and the focus frame; installs its images when it activates; takes a new
   appearance (`-setAppearance:`), reading Windows' again when the
   application comes to the front. On Windows it puts the main menu in each
-  window's menu bar, a window ordered in after the menu was set included, keeping the window's content its size as the bar wraps
+  window's menu bar (a window ordered in after the menu was set included; not one run modally, a dialog), keeping the window's content its size as the bar wraps
   onto more rows or fewer, shows context menus and pop-up buttons' menus as
   Windows' own, validates each menu as Windows opens it, and sends the
   action of what was chosen; hands GNUstep

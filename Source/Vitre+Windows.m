@@ -122,13 +122,15 @@ VTMenuBarHeight(HWND hwnd)
   return VTMenuBarHeight(hwnd);
 }
 
+/* A window run modally is a dialog, which has no menu bar on Windows. */
 - (void) updateMenu: (NSMenu *)menu forWindow: (NSWindow *)window
 {
   HWND hwnd = VTWindowHandle(window);
   GSWindowDecorationView *view;
   HMENU old;
 
-  if (hwnd == NULL || menu == nil || ![window canBecomeMainWindow])
+  if (hwnd == NULL || menu == nil || ![window canBecomeMainWindow]
+      || [NSApp modalWindow] == window)
     {
       return;
     }

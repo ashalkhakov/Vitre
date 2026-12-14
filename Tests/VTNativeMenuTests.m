@@ -252,6 +252,40 @@
   [previous release];
 }
 
+- (void) testAWindowRunModallyHasNoMenuBar
+{
+  GSTheme *previous = [[GSTheme theme] retain];
+  NSMenu *previousMenu = [[NSApp mainMenu] retain];
+  NSMenu *main = [self mainMenuWith: [NSArray arrayWithObject: @"File"]];
+  NSWindow *window;
+  NSModalSession session;
+
+  [GSTheme setTheme: [self builtTheme]];
+  [NSApp setMainMenu: main];
+  [[NSRunLoop currentRunLoop] runUntilDate:
+    [NSDate dateWithTimeIntervalSinceNow: 0.3]];
+  window = [[NSWindow alloc]
+             initWithContentRect: NSMakeRect(100, 100, 300, 200)
+                       styleMask: NSTitledWindowMask | NSClosableWindowMask
+                         backing: NSBackingStoreBuffered
+                           defer: NO];
+  [window setReleasedWhenClosed: NO];
+  session = [NSApp beginModalSessionForWindow: window];
+  [NSApp runModalSession: session];
+
+  XCTAssertTrue(GetMenu(VTWindowHandle(window)) == NULL);
+  [(Vitre *)[GSTheme theme] updateAllWindowsWithMenu: main];
+  XCTAssertTrue(GetMenu(VTWindowHandle(window)) == NULL);
+
+  [NSApp endModalSession: session];
+  [window close];
+  [window release];
+  [NSApp setMainMenu: previousMenu];
+  [previousMenu release];
+  [GSTheme setTheme: previous];
+  [previous release];
+}
+
 - (void) vtTestSave: (id)sender
 {
 }
